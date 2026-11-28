@@ -51,6 +51,7 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
     m_mExCmdFlags {
         // clang-format off
         { Token::Type::EX_BREAK, ex_none },
+        { Token::Type::EX_CALL, ex_range_opt },
         { Token::Type::EX_CONST, ex_none },
         { Token::Type::EX_CONTINUE, ex_none },
         { Token::Type::EX_ECHO, ex_none },
@@ -273,9 +274,8 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         case Token::Type::EX_THROW:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_EXECUTE:
-            pStmt = expr_cmd();
-            break;
         case Token::Type::EX_ECHOWINDOW:
+        case Token::Type::EX_CALL:
             pStmt = expr_cmd();
             break;
         case Token::Type::EX_LET:
@@ -1040,6 +1040,7 @@ ast::ListAssignExpr* ASTParser::list_assign_expr()
 // 3317283107
 // 2769173961
 // 0330570849
+// 2774610658
 ast::ExprCmd* ASTParser::expr_cmd()
 {
     Token* pCmd = curr();
@@ -1059,6 +1060,8 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
             return new ast::ExprCmd(m_pCount, pCmd, expr());
+        case Token::Type::EX_CALL:
+            return new ast::ExprCmd(nullptr, pCmd, expr());
         default:
             throw_unexpected_token();
     }
@@ -1665,7 +1668,7 @@ void ASTParser::chk_excmd_flags()
 
     const ExCmdFlags& flags = it->second;
 
-    if (m_pCount != nullptr && !(flags & (ex_count_opt | ex_count_rqd)))
+    if (m_pCount != nullptr && !(flags & (ex_count_opt | ex_count_rqd | ex_range_opt | ex_range_rqd)))
     {
         // test/error/E481_1.out
         throw_vim_error("E481");

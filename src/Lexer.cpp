@@ -31,6 +31,7 @@ Lexer::Lexer(const Context& acContext) :
         //  let item = 1
         //  ^~~
         { "break", Token::Type::EX_BREAK , "brea"},
+        { "call", Token::Type::EX_CALL, "cal"},
         { "continue", Token::Type::EX_CONTINUE , "con"},
         { "finish", Token::Type::EX_FINISH , "fini"},
         { "echo", Token::Type::EX_ECHO , "ec"},

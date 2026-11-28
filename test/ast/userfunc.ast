@@ -73,3 +73,9 @@ Program
       StmtList
         ExprCmd echo -count <>
           Literal 1
+    EmptyStmt <>
+    ExprCmd call -count <>
+      CallExpr
+        Var Three
+        FnArgList
+          Literal 1

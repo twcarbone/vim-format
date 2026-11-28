@@ -30,3 +30,5 @@ let is = 5
 function! Six(a, b = is)
     echo 1
 endfunction
+
+call Three(1)

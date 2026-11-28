@@ -441,7 +441,7 @@
      0652864269  162  :endfunction  :endf[unction] [argument]
      2983123773  181  :delfunction  :delf[unction][!] {name}
   Y  1883144826  192  :return       :retu[rn] [expr]
-     2774610658  331  :call         :[range]cal[l] {name}([arguments])
+  Y  2774610658  331  :call         :[range]cal[l] {name}([arguments])
      4095465667  397  :defer        :defer {func}({args})
 
 /usr/local/share/vim/vim91/doc/popup.txt:

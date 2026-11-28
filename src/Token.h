@@ -8,6 +8,7 @@
 #define TOKEN_TYPE_LIST \
         X(NONE)                                                                                 \
         X(EX_BREAK)                                                                             \
+        X(EX_CALL)                                                                              \
         X(EX_CATCH)                                                                             \
         X(EX_CONST)                                                                             \
         X(EX_CONTINUE)                                                                          \
