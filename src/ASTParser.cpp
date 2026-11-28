@@ -46,7 +46,7 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::L_PAREN, { 85, 0 } },
         { Token::Type::L_BRACKET, { 90, 0 } },
         { Token::Type::COLON, { 90, 91 } },
-        { Token::Type::OP_DOT, { 90, 91 } },
+        { Token::Type::OP_DICTACCESS, { 90, 91 } },
     },
     m_mExCmdFlags {
         // clang-format off
@@ -1384,7 +1384,7 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
             // expr6
             case Token::Type::OP_ADD:
             case Token::Type::OP_SUB:
-            case Token::Type::OP_DOT:
+            case Token::Type::OP_DICTACCESS:
             case Token::Type::OP_CAT_OLD:
             case Token::Type::OP_CAT_NEW:
             // expr7
@@ -1503,7 +1503,7 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
 
                 break;
             }
-            case Token::Type::OP_DOT:
+            case Token::Type::OP_DICTACCESS:
                 pRhs = expr(lnRhsOpBindingPower);
                 pLhs = new ast::DictAccess(pOp, pLhs, pRhs);
                 break;

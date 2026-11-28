@@ -474,7 +474,7 @@ bool Lexer::disambiguate(Token* apCurrentToken)
                     case Token::Type::CONTINUATION:
                         continue;
                     case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_DOT);
+                        apCurrentToken->setType(Token::Type::OP_DICTACCESS);
                         break;
                     default:
                         apCurrentToken->setType(Token::Type::OP_CAT_OLD);
