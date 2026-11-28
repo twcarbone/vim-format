@@ -17,6 +17,18 @@ public:
     ast::Program* root() const;
 
 private:
+    // clang-format off
+    enum ExCmdFlags : uint32_t
+    {
+        ex_none         = 0,
+        ex_count_opt    = 1U << 1,  // Optional count       :[N]echow[indow]
+        ex_range_opt    = 1U << 2,  // Optional range       :[range]cal[l]
+        ex_count_rqd    = 1U << 3,  // Required count       :{count}q[uit]
+        ex_range_rqd    = 1U << 4,  // Required range       :{range}fo[ld]
+    };
+
+    // clang-format on
+
     ast::Program* m_pRoot;
     Source m_cSource;
 
@@ -26,6 +38,8 @@ private:
 
     Tokens m_lTokens;
     const std::unordered_map<Token::Type, std::pair<int, int> > m_mOpBindingPower;
+
+    const std::unordered_map<Token::Type, ExCmdFlags> m_mExCmdFlags;
 
     ast::Var* var();
     ast::Stmt* ex_cmd_stmt();
@@ -67,6 +81,8 @@ private:
 
     bool chk_let_query();
     bool chk_heredoc_assign();
+
+    void chk_excmd_flags();
 
     Token* curr() const;
 

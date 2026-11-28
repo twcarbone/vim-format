@@ -47,6 +47,34 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::L_BRACKET, { 90, 0 } },
         { Token::Type::COLON, { 90, 91 } },
         { Token::Type::OP_DOT, { 90, 91 } },
+    },
+    m_mExCmdFlags {
+        // clang-format off
+        { Token::Type::EX_BREAK, ex_none },
+        { Token::Type::EX_CONST, ex_none },
+        { Token::Type::EX_CONTINUE, ex_none },
+        { Token::Type::EX_ECHO, ex_none },
+        { Token::Type::EX_ECHOCONSOLE, ex_none },
+        { Token::Type::EX_ECHOERR, ex_none },
+        { Token::Type::EX_ECHOHL, ex_none },
+        { Token::Type::EX_ECHOMSG, ex_none },
+        { Token::Type::EX_ECHON, ex_none },
+        { Token::Type::EX_ECHOWINDOW, ex_count_opt },
+        { Token::Type::EX_EVAL, ex_none },
+        { Token::Type::EX_EXECUTE, ex_none },
+        { Token::Type::EX_FINISH, ex_none },
+        { Token::Type::EX_FOR, ex_none },
+        { Token::Type::EX_FUNCTION, ex_none },
+        { Token::Type::EX_IF, ex_none },
+        { Token::Type::EX_LET, ex_none },
+        { Token::Type::EX_LOCKVAR, ex_none },
+        { Token::Type::EX_RETURN, ex_none },
+        { Token::Type::EX_THROW, ex_none },
+        { Token::Type::EX_TRY, ex_none },
+        { Token::Type::EX_UNLET, ex_none },
+        { Token::Type::EX_UNLOCKVAR, ex_none },
+        { Token::Type::EX_WHILE, ex_none },
+        // clang-format on
     }
 {
 }
@@ -211,33 +239,29 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         m_pCount = m_lTokens.peek(-1, Flags::skipws);
     }
 
+    chk_excmd_flags();
+
     switch (curr()->type())
     {
         case Token::Type::EX_IF:
-            ensure_no_range();
             pStmt = if_stmt();
             break;
         case Token::Type::EX_TRY:
-            ensure_no_range();
             pStmt = try_stmt();
             break;
         case Token::Type::EX_WHILE:
-            ensure_no_range();
             pStmt = while_stmt();
             break;
         case Token::Type::EX_BREAK:
         case Token::Type::EX_CONTINUE:
         case Token::Type::EX_RETURN:
         case Token::Type::EX_FINISH:
-            ensure_no_range();
             pStmt = jump_stmt();
             break;
         case Token::Type::EX_FUNCTION:
-            ensure_no_range();
             pStmt = fn_stmt();
             break;
         case Token::Type::EX_FOR:
-            ensure_no_range();
             pStmt = for_stmt();
             break;
         case Token::Type::EX_ECHO:
@@ -249,8 +273,6 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         case Token::Type::EX_THROW:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_EXECUTE:
-            // test/error/E481_1.out
-            ensure_no_range();
             pStmt = expr_cmd();
             break;
         case Token::Type::EX_ECHOWINDOW:
@@ -258,16 +280,13 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
             break;
         case Token::Type::EX_LET:
         case Token::Type::EX_CONST:
-            ensure_no_range();
             pStmt = let_stmt();
             break;
         case Token::Type::EX_UNLET:
-            ensure_no_range();
             pStmt = unlet_stmt();
             break;
         case Token::Type::EX_LOCKVAR:
         case Token::Type::EX_UNLOCKVAR:
-            ensure_no_range();
             pStmt = lockvar_stmt();
             break;
         default:
@@ -1635,17 +1654,27 @@ loop_end:
     return bIsHereDocAssign;
 }
 
+void ASTParser::chk_excmd_flags()
+{
+    const auto& it = m_mExCmdFlags.find(curr()->type());
+
+    if (it == m_mExCmdFlags.end())
+    {
+        throw std::logic_error("ASTParser::chk_excmd_flags: unhandled ex cmd: " + curr()->toString());
+    }
+
+    const ExCmdFlags& flags = it->second;
+
+    if (m_pCount != nullptr && !(flags & (ex_count_opt | ex_count_rqd)))
+    {
+        // test/error/E481_1.out
+        throw_vim_error("E481");
+    }
+}
+
 Token* ASTParser::curr() const
 {
     return m_lTokens.head();
-}
-
-void ASTParser::ensure_no_range()
-{
-    if (m_pCount != nullptr)
-    {
-        throw_vim_error("E481");
-    }
 }
 
 void ASTParser::throw_unexpected_token()
