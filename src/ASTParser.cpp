@@ -178,20 +178,26 @@ ast::StmtList* ASTParser::stmt_list()
             case Token::Type::EX_ENDWHILE:
             case Token::Type::EX_ENDFUNCTION:
                 return pStmtList;
+            case Token::Type::COMMENT:
+                pStmtList->push(comment_stmt());
+                break;
+            case Token::Type::NEWLINE:
+                pStmtList->push(new ast::EmptyStmt());
+                break;
             default:
-                pStmtList->push(stmt());
+                pStmtList->push(ex_cmd_stmt());
 
                 if (curr()->type() == Token::Type::COMMENT)
                 {
                     pStmtList->push(comment_stmt());
                 }
-
-                consume(Token::Type::NEWLINE);
         }
+
+        consume(Token::Type::NEWLINE);
     }
 }
 
-ast::Stmt* ASTParser::stmt()
+ast::Stmt* ASTParser::ex_cmd_stmt()
 {
     // TODO (gh-5): BREAK and CONTINUE are only allowed during an iteration
     // TODO (gh-31): RETURN only allowed in function
@@ -207,9 +213,6 @@ ast::Stmt* ASTParser::stmt()
 
     switch (curr()->type())
     {
-        case Token::Type::COMMENT:
-            pStmt = comment_stmt();
-            break;
         case Token::Type::EX_IF:
             ensure_no_range();
             pStmt = if_stmt();
@@ -266,9 +269,6 @@ ast::Stmt* ASTParser::stmt()
         case Token::Type::EX_UNLOCKVAR:
             ensure_no_range();
             pStmt = lockvar_stmt();
-            break;
-        case Token::Type::NEWLINE:
-            pStmt = new ast::EmptyStmt();
             break;
         default:
             break;

@@ -28,7 +28,7 @@ private:
     const std::unordered_map<Token::Type, std::pair<int, int> > m_mOpBindingPower;
 
     ast::Var* var();
-    ast::Stmt* stmt();
+    ast::Stmt* ex_cmd_stmt();
     ast::Stmt* let_stmt();
     ast::Expr* expr(int min_binding_power = 0);
     ast::IfStmt* if_stmt();
