@@ -19,11 +19,6 @@ Token::~Token()
 {
 }
 
-bool Token::is_ambiguous() const
-{
-    return TypeToStr(m_eType).substr(0, 4) == "GEN_";
-}
-
 bool Token::is_assignment() const
 {
     switch (m_eType)

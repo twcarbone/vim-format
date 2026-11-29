@@ -42,12 +42,6 @@
         X(EX_UNLET)                                                                             \
         X(EX_UNLOCKVAR)                                                                         \
         X(EX_WHILE)                                                                             \
-        X(GEN_PLUS)                                                                             \
-        X(GEN_MINUS)                                                                            \
-        X(GEN_QUESTION)                                                                         \
-        X(GEN_EXCLAMATION)                                                                      \
-        X(GEN_DOT)                                                                              \
-        X(GEN_SLASH)                                                                            \
         X(OP_ADD)                                                                               \
         X(OP_SUB)                                                                               \
         X(OP_UNARY_PLUS)                                                                        \
@@ -153,7 +147,6 @@ public:
 
     ~Token();
 
-    bool is_ambiguous() const;
     bool is_assignment() const;
     bool is_horizontal_wp() const;
     bool is_vertical_wp() const;

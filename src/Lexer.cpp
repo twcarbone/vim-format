@@ -127,24 +127,24 @@ Lexer::Lexer(const Context& acContext) :
         { "$'", Token::Type::STR_INTERP_SQUOTE },
         { "$\"", Token::Type::STR_INTERP_DQUOTE },
         { "$", Token::Type::SIG_ENV },
-        { "!", Token::Type::GEN_EXCLAMATION },
+        { "!" },
         { "#", Token::Type::OP_MATCH_CASE },
         { "%", Token::Type::OP_MODULO },
         { "&", Token::Type::SIG_OPT },
         { "(", Token::Type::L_PAREN },
         { ")", Token::Type::R_PAREN },
         { "*", Token::Type::OP_MUL },
-        { "+", Token::Type::GEN_PLUS },
+        { "+" },
         { ",", Token::Type::COMMA },
-        { "-", Token::Type::GEN_MINUS },
-        { ".", Token::Type::GEN_DOT },
-        { "/", Token::Type::GEN_SLASH },
+        { "-" },
+        { "." },
+        { "/" },
         { ";", Token::Type::SEMICOLON },
         { ":", Token::Type::COLON },
         { "<", Token::Type::OP_LT },
         { "=", Token::Type::ASSIGN_EQ },
         { ">", Token::Type::OP_GT },
-        { "?", Token::Type::GEN_QUESTION },
+        { "?" },
         { "[", Token::Type::L_BRACKET },
         { "]", Token::Type::R_BRACKET },
         { "{", Token::Type::L_BRACE },
@@ -378,157 +378,6 @@ void Lexer::next_state()
     }
 }
 
-bool Lexer::disambiguate(Token* apCurrentToken)
-{
-    // 1. Try disambiguating depending on preceding tokens.
-    for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
-    {
-        const Token* pPrevToken = *rit;
-
-        switch (apCurrentToken->type())
-        {
-            case Token::Type::GEN_MINUS:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::FLOAT:
-                    case Token::Type::STRING:
-                    case Token::Type::INTEGER:
-                    case Token::Type::R_PAREN:
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_SUB);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_UNARY_MINUS);
-                }
-
-                break;
-            case Token::Type::GEN_PLUS:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::FLOAT:
-                    case Token::Type::STRING:
-                    case Token::Type::INTEGER:
-                    case Token::Type::R_PAREN:
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_ADD);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_UNARY_PLUS);
-                }
-
-                break;
-            case Token::Type::GEN_QUESTION:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::OP_EQUAL:
-                    case Token::Type::OP_NEQUAL:
-                    case Token::Type::OP_GT:
-                    case Token::Type::OP_GTE:
-                    case Token::Type::OP_LT:
-                    case Token::Type::OP_LTE:
-                    case Token::Type::OP_MATCH:
-                    case Token::Type::OP_NMATCH:
-                    case Token::Type::OP_IS:
-                    case Token::Type::OP_ISNOT:
-                        apCurrentToken->setType(Token::Type::OP_IGNORE_CASE);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_TERNARY_IF);
-                }
-
-                break;
-            case Token::Type::GEN_EXCLAMATION:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                        apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-                        break;
-                    case Token::Type::EX_FUNCTION:
-                    case Token::Type::EX_UNLET:
-                    case Token::Type::EX_LOCKVAR:
-                    case Token::Type::EX_UNLOCKVAR:
-                    case Token::Type::CONTINUATION:
-                        apCurrentToken->setType(Token::Type::OP_BANG);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-                }
-
-                break;
-            case Token::Type::GEN_DOT:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_DICTACCESS);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_CAT_OLD);
-                }
-
-                break;
-            case Token::Type::GEN_SLASH:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::EX_CATCH:
-                        apCurrentToken->setType(Token::Type::SLASH);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_DIV);
-                }
-
-                break;
-            default:
-                break;
-        }
-
-        // 2. Stop looking at preceding tokens if the current token was disambiguated.
-        if (!apCurrentToken->is_ambiguous())
-        {
-            break;
-        }
-    }
-
-    // 3. If the token is still not disambiguated, it may because there were zero
-    //    preceding tokens, or all preceding tokens were whitespace. Some tokens can be
-    //    disambiguated in this case.
-    switch (apCurrentToken->type())
-    {
-        case Token::Type::GEN_MINUS:
-            apCurrentToken->setType(Token::Type::OP_UNARY_MINUS);
-            break;
-        case Token::Type::GEN_PLUS:
-            apCurrentToken->setType(Token::Type::OP_UNARY_PLUS);
-            break;
-        case Token::Type::GEN_EXCLAMATION:
-            apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-            break;
-        default:
-            break;
-    }
-
-    // 4. Return true only if the current token was disambiguated.
-    return !apCurrentToken->is_ambiguous();
-}
-
 bool Lexer::try_push_comment()
 {
     if (m_cSource.remaining_text().at(0) != '"')
@@ -650,11 +499,163 @@ bool Lexer::try_push_symbol()
 {
     for (const Symbol& lcSymbol : m_lSymbols)
     {
-        if (vf::startswith(m_cSource.remaining_text(), lcSymbol.sLexeme))
+        if (!vf::startswith(m_cSource.remaining_text(), lcSymbol.sLexeme))
+        {
+            continue;
+        }
+
+        if (lcSymbol.eTokenType != Token::Type::NONE)
         {
             push_token(lcSymbol.eTokenType, lcSymbol.sLexeme);
             return true;
         }
+
+        // Found a matching symbol, but it is ambiguous.
+        for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
+        {
+            const Token* pPrevToken = *rit;
+
+            if (lcSymbol.sLexeme == "-")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::FLOAT:
+                    case Token::Type::STRING:
+                    case Token::Type::INTEGER:
+                    case Token::Type::R_PAREN:
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_SUB, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_UNARY_MINUS, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "+")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::FLOAT:
+                    case Token::Type::STRING:
+                    case Token::Type::INTEGER:
+                    case Token::Type::R_PAREN:
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_ADD, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_UNARY_PLUS, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "?")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::OP_EQUAL:
+                    case Token::Type::OP_NEQUAL:
+                    case Token::Type::OP_GT:
+                    case Token::Type::OP_GTE:
+                    case Token::Type::OP_LT:
+                    case Token::Type::OP_LTE:
+                    case Token::Type::OP_MATCH:
+                    case Token::Type::OP_NMATCH:
+                    case Token::Type::OP_IS:
+                    case Token::Type::OP_ISNOT:
+                        push_token(Token::Type::OP_IGNORE_CASE, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_TERNARY_IF, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "!")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                        push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+                        break;
+                    case Token::Type::EX_FUNCTION:
+                    case Token::Type::EX_UNLET:
+                    case Token::Type::EX_LOCKVAR:
+                    case Token::Type::EX_UNLOCKVAR:
+                    case Token::Type::CONTINUATION:
+                        push_token(Token::Type::OP_BANG, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == ".")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_DICTACCESS, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_CAT_OLD, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "/")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::EX_CATCH:
+                        push_token(Token::Type::SLASH, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_DIV, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+        }
+
+        // No preceding tokens, or all are whitespace.
+        if (lcSymbol.sLexeme == "-")
+        {
+            push_token(Token::Type::OP_UNARY_MINUS, lcSymbol.sLexeme);
+            return true;
+        }
+        else if (lcSymbol.sLexeme == "+")
+        {
+            push_token(Token::Type::OP_UNARY_PLUS, lcSymbol.sLexeme);
+            return true;
+        }
+        else if (lcSymbol.sLexeme == "!")
+        {
+            push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+            return true;
+        }
+
+        throw std::runtime_error("Error: cannot disambiguate.\n\n" + m_cSource.context());
     }
 
     return false;
@@ -939,11 +940,6 @@ void Lexer::push_token(Token::Type aeTokenType, const std::string& asLexeme)
 
 void Lexer::push_token(Token* apToken)
 {
-    if (apToken->is_ambiguous() && !disambiguate(apToken))
-    {
-        throw std::runtime_error("Error: cannot disambiguate.\n\n" + m_cSource.context());
-    }
-
     if (apToken->type() != Token::Type::END)
     {
         m_cSource.advance(apToken->str().size());
