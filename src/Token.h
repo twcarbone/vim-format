@@ -34,6 +34,7 @@
         X(EX_FUNCTION)                                                                          \
         X(EX_IF)                                                                                \
         X(EX_LET)                                                                               \
+        X(EX_PRINT)                                                                             \
         X(EX_LOCKVAR)                                                                           \
         X(EX_RETURN)                                                                            \
         X(EX_SET)                                                                               \
@@ -73,6 +74,16 @@
         X(OP_LOGICAL_NOT)                                                                       \
         X(OP_BANG)                                                                              \
         X(OP_METHOD)                                                                            \
+        X(RNG_ABS_LINE)             /* {number} */                                              \
+        X(RNG_CURR_LINE)            /* . */                                                     \
+        X(RNG_LAST_LINE)            /* $ */                                                     \
+        X(RNG_ENTIRE_FILE)          /* % */                                                     \
+        X(RNG_MARK)                 /* '<mark> */                                               \
+        X(RNG_ADD)                  /* + */                                                     \
+        X(RNG_SUB)                  /* - */                                                     \
+        X(RNG_SEARCH_NEXT)          /* \/ */                                                    \
+        X(RNG_SEARCH_PREV)          /* \? */                                                    \
+        X(RNG_SUBST_NEXT)           /* \& */                                                    \
         X(SIG_ENV)                                                                              \
         X(SIG_REG)                                                                              \
         X(SIG_OPT)                                                                              \

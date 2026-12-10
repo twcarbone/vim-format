@@ -65,6 +65,7 @@ private:
         INTERP_STR_DQUOTE,
         INTERP_EXP_SQUOTE,
         INTERP_EXP_DQUOTE,
+        RANGE,
     };
 
     State m_eState;
@@ -109,6 +110,7 @@ private:
     bool try_push_blob();
     bool try_push_continuation();
     bool try_push_heredoc_endmarker();
+    bool try_push_range();
 };
 
 #endif  // TOKENIZER_H

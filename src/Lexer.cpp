@@ -49,6 +49,7 @@ Lexer::Lexer(const Context& acContext) :
         { "if", Token::Type::EX_IF },
         { "in", Token::Type::IN },
         { "let", Token::Type::EX_LET },
+        { "print", Token::Type::EX_PRINT, "p" },
         { "unlet", Token::Type::EX_UNLET , "unl"},
         { "lockvar", Token::Type::EX_LOCKVAR , "lockv"},
         { "unlockvar", Token::Type::EX_UNLOCKVAR , "unlo"},
@@ -214,6 +215,30 @@ void Lexer::extract_tokens()
 
     switch (m_eState)
     {
+        case State::RANGE:
+            try_push_command();
+            m_eState = State::NONE;
+            return;
+        case State::HEREDOC:
+            if (!try_push_heredoc_endmarker())
+            {
+                push_heredoc_string();
+            }
+
+            return;
+        case State::INTERP_STR_SQUOTE:
+            push_interp_literal_string();
+            return;
+        case State::INTERP_STR_DQUOTE:
+            push_interp_string_constant();
+            return;
+        case State::HEREDOC_EVAL_STR:
+            if (!try_push_heredoc_endmarker())
+            {
+                push_heredoc_eval_string();
+            }
+
+            return;
         case State::HEREDOC_EVAL_START:
         case State::HEREDOC_START:
             if (std::isupper(c))
@@ -269,6 +294,11 @@ void Lexer::extract_tokens()
             // Fallthrough so we still process regular tokens in the expression.
             [[fallthrough]];
         case State::NONE:
+            if (try_push_range())
+            {
+                m_eState = State::RANGE;
+            }
+
             if (try_push_register() || try_push_comment() || try_push_continuation())
             {
                 return;
@@ -324,28 +354,6 @@ void Lexer::extract_tokens()
             }
 
             break;
-        case State::HEREDOC:
-            if (!try_push_heredoc_endmarker())
-            {
-                push_heredoc_string();
-            }
-
-            return;
-        case State::INTERP_STR_SQUOTE:
-            push_interp_literal_string();
-            return;
-        case State::INTERP_STR_DQUOTE:
-            push_interp_string_constant();
-            return;
-        case State::HEREDOC_EVAL_STR:
-            if (!try_push_heredoc_endmarker())
-            {
-                push_heredoc_eval_string();
-            }
-
-            return;
-        default:
-            throw std::runtime_error("Lexer::match(): fall-thru to unknown state");
     }
 
     throw std::runtime_error("Error: unrecognized token.\n\n" + m_cSource.context());
@@ -450,6 +458,112 @@ bool Lexer::try_push_register()
 
     // test/error/E354_2.out
     throw VimError("E354", m_cSource.context());
+}
+
+bool Lexer::try_push_range()
+{
+    if (m_cSource.column() != m_cSource.indent())
+    {
+        // A range or count must be the first non-whitespace of the line.
+        return false;
+    }
+
+    const size_t lnStartPos = m_cSource.pos();
+
+    while (true)
+    {
+        const char c = m_cSource.remaining_text().at(0);
+
+        if (c == '.')
+        {
+            push_token(Token::Type::RNG_CURR_LINE, c);
+        }
+        else if (c == '$')
+        {
+            push_token(Token::Type::RNG_LAST_LINE, c);
+        }
+        else if (c == '%')
+        {
+            push_token(Token::Type::RNG_ENTIRE_FILE, c);
+        }
+        else if (c == '\'')
+        {
+            if (m_cSource.remaining_text().size() > 1)
+            {
+                const char c1 = m_cSource.remaining_text().at(1);
+                std::string_view marks = "[]<>'\"^.(){}";
+
+                if (std::isalnum(c1) || std::string_view(marks).find(c1) != std::string_view::npos)
+                {
+                    push_token(Token::Type::RNG_MARK, m_cSource.remaining_text().substr(0, 2));
+                }
+                else
+                {
+                    throw VimError("E78", m_cSource.context());
+                }
+            }
+        }
+        else if (c == '/')
+        {
+            push_token(Token::Type::SLASH, c);
+            push_pattern();
+        }
+        else if (c == '\\')
+        {
+            if (m_cSource.remaining_text().size() < 2)
+            {
+                continue;
+            }
+
+            switch (m_cSource.remaining_text().at(1))
+            {
+                case '/':
+                    push_token(Token::Type::RNG_SEARCH_NEXT, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                case '?':
+                    push_token(Token::Type::RNG_SEARCH_PREV, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                case '&':
+                    push_token(Token::Type::RNG_SUBST_NEXT, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                default:
+                    break;
+            }
+        }
+        else if (c == '?')
+        {
+        }
+        else if (c == '+')
+        {
+            push_token(Token::Type::RNG_ADD, c);
+        }
+        else if (c == '-')
+        {
+            push_token(Token::Type::RNG_SUB, c);
+        }
+        else if (c == ';')
+        {
+            push_token(Token::Type::SEMICOLON, c);
+        }
+        else if (c == ',')
+        {
+            push_token(Token::Type::COMMA, c);
+        }
+        else if (std::isdigit(c))
+        {
+            int lnBase;
+            std::string_view lsLexeme;
+            if (vf::startswith_int(m_cSource.remaining_text(), lsLexeme, &lnBase))
+            {
+                push_token(Token::Type::RNG_ABS_LINE, lsLexeme);
+            }
+        }
+        else
+        {
+            // The source position will have moved if we pushed any tokens of the range.
+            return m_cSource.pos() > lnStartPos;
+        }
+    }
 }
 
 bool Lexer::try_push_continuation()
@@ -663,32 +777,10 @@ bool Lexer::try_push_symbol()
 
 bool Lexer::try_push_command()
 {
-    // A command must appear either as the first non-whitespace of the line, or preceded
-    // by optional whitespace plus a line continuation or integer (eg, [n]echow).
-
-    if (m_cSource.column() != m_cSource.indent())
+    if (m_cSource.column() != m_cSource.indent() && m_eState != State::RANGE)
     {
-        for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
-        {
-            const Token* pPrevToken = *rit;
-
-            switch (pPrevToken->type())
-            {
-                case Token::Type::TAB:
-                case Token::Type::SPACE:
-                    continue;
-                case Token::Type::INTEGER:
-                case Token::Type::CONTINUATION:
-                    goto maybe_excmd;
-                default:
-                    return false;
-            }
-        }
+        return false;
     }
-
-maybe_excmd:
-
-    // We passed the initial checks. Now see if string matches.
 
     for (const Command& lcCommand : m_lCommands)
     {

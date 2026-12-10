@@ -45,6 +45,7 @@ private:
     ast::Stmt* ex_cmd_stmt();
     ast::Stmt* let_stmt();
     ast::Expr* expr(int min_binding_power = 0);
+    ast::Range* range_expr();
     ast::IfStmt* if_stmt();
     ast::FnStmt* fn_stmt();
     ast::Program* program();
@@ -53,6 +54,7 @@ private:
     ast::StrExpr* str_expr();
     ast::TryStmt* try_stmt();
     ast::Pattern* pattern();
+    ast::LineSpec* linespec();
     ast::StmtList* stmt_list();
     ast::JumpStmt* jump_stmt();
     ast::ListExpr* list_expr();
@@ -71,7 +73,7 @@ private:
     ast::VarQueryStmt* var_query_stmt();
     ast::ListAssignExpr* list_assign_expr();
 
-    Token* m_pCount;
+    ast::Range* m_pRange;
 
     std::vector<ast::Expr*> names();
 

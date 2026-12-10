@@ -69,6 +69,86 @@ protected:
     explicit Expr(std::vector<Node*>&& children);
 };
 
+/**
+ *  Left or right side of a range.
+ *
+ *      :.+1,/pattern/print
+ *       ^~~
+ */
+class LineSpec : public Node
+{
+public:
+    LineSpec(std::vector<Expr*>&& parts);
+    virtual ~LineSpec() = default;
+
+    virtual std::string toString() const;
+    virtual void accept(ASTVisitor& visitor) const;
+};
+
+/**
+ *  :h cmdline-ranges
+ *  :h range
+ *
+ *  FORMAT
+ *
+ *      <start> <sep> <end>
+ *
+ *      Where:
+ *
+ *          <start>     Linespec for start
+ *          <sep>       Separator
+ *          <end>       Linespec for end
+ *
+ *      Linespec:
+ *
+ *          {number}            Absolute line number.
+ *          .                   Current line.
+ *          $                   Last line of file.
+ *          't
+ *          'T
+ *          /{pattern}[/]
+ *          ?{pattern}[?]
+ *          \/
+ *          \?
+ *          \&
+ *
+ *          +
+ *          -
+ *
+ *      Separator:
+ *
+ *          ,   Cursor remains at current line during evaluation.
+ *          ;   Cursor is set to position of <start> before evaluating <end>.
+ *
+ *      Example:
+ *
+ *          4,/this line/
+ *          4-2;/this line/+
+ *          -,+
+ *          5;/that line/
+ *          .+3
+ *          /that/+1
+ *          .,$
+ *          0;/that
+ *          1;/that
+ */
+class Range : public Expr
+{
+public:
+    Range(Token* sep, LineSpec* left, LineSpec* right);
+    virtual ~Range() = default;
+
+    const Token* sep() const;
+    const LineSpec* left() const;
+    const LineSpec* right() const;
+
+    virtual std::string toString() const;
+    virtual void accept(ASTVisitor& visitor) const;
+
+private:
+    Token* m_pSep;
+};
+
 class GroupExpr : public Expr
 {
 public:
@@ -94,11 +174,12 @@ public:
 class ExprCmd : public Stmt
 {
 public:
-    ExprCmd(Token* count, Token* cmd, Expr* expr);
-    ExprCmd(Token* count, Token* cmd, std::vector<Expr*>&& exprs);
+    ExprCmd(Range* range, Token* cmd);
+    ExprCmd(Range* range, Token* cmd, Expr* expr);
+    ExprCmd(Range* range, Token* cmd, std::vector<Expr*>&& exprs);
     virtual ~ExprCmd() = default;
 
-    const Token* count() const;
+    const Range* range() const;
     const Token* ex_cmd() const;
 
     virtual void accept(ASTVisitor& visitor) const;
@@ -106,7 +187,6 @@ public:
 private:
     virtual std::string str_a() const;
 
-    Token* m_pCount;
     Token* m_pExCmd;
 };
 

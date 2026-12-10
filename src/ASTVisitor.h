@@ -28,6 +28,7 @@
     X(IndexExpr)            \
     X(InterpStr)            \
     X(JumpStmt)             \
+    X(LineSpec)             \
     X(ListAssignExpr)       \
     X(ListExpr)             \
     X(Literal)              \
@@ -36,6 +37,7 @@
     X(MethodCallExpr)       \
     X(Pattern)              \
     X(Program)              \
+    X(Range)                \
     X(SliceExpr)            \
     X(StmtList)             \
     X(StrConst)             \
