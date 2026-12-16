@@ -896,6 +896,9 @@ doc::Doc* DocBuilder::line_or_space(size_t anWidth, bool abTrailingWhitespace)
 
 void DocBuilder::push_deferred_doc()
 {
+    // We "defer" a doc (usually whitespace) because the node we are currently visiting
+    // decides what whitespace to include in the next node.
+
     if (m_pDeferredDoc == nullptr)
     {
         return;
