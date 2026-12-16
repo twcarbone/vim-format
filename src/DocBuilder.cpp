@@ -628,6 +628,8 @@ void DocBuilder::visit(const ast::LineSpec* apLineSpec)
 
 void DocBuilder::visit(const ast::Range* apRange)
 {
+    m_pDeferredDoc = nullptr;
+
     push_group();
     {
         if (apRange->left() != nullptr)

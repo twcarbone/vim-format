@@ -1332,11 +1332,6 @@ ast::Range* ASTParser::range_expr()
 
     pLeft = linespec();
 
-    if (pLeft == nullptr)
-    {
-        return nullptr;
-    }
-
     switch (curr()->type())
     {
         case Token::Type::COMMA:
@@ -1346,7 +1341,12 @@ ast::Range* ASTParser::range_expr()
             pRight = linespec();
             break;
         default:
-            break;
+            if (pLeft == nullptr)
+            {
+                // We didn't parse a left-hard side LineSpec, and we didn't get a
+                // separator. So we aren't at a range.
+                return nullptr;
+            }
     }
 
     return new ast::Range(pSep, pLeft, pRight);
