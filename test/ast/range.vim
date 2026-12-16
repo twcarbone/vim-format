@@ -1,0 +1,12 @@
+2print
+.print
+$print
+'aprint
+'Aprint
+/2print/print
+2,print
+,+2print
+2,/$print/print
+.+3print
+/2print/+1print
+.,$print

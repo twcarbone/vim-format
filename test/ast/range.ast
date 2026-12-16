@@ -1,0 +1,69 @@
+Program
+  StmtList
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal 2
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal .
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal $
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal 'a
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal 'A
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Pattern ;/;2print;/;
+        NULL
+    ExprCmd print <>
+      Range sep=;,;
+        LineSpec
+          Literal 2
+        NULL
+    ExprCmd print <>
+      Range sep=;,;
+        NULL
+        LineSpec
+          Literal +
+          Literal 2
+    ExprCmd print <>
+      Range sep=;,;
+        LineSpec
+          Literal 2
+        LineSpec
+          Pattern ;/;$print;/;
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Literal .
+          Literal +
+          Literal 3
+        NULL
+    ExprCmd print <>
+      Range sep=;;
+        LineSpec
+          Pattern ;/;2print;/;
+          Literal +
+          Literal 1
+        NULL
+    ExprCmd print <>
+      Range sep=;,;
+        LineSpec
+          Literal .
+        LineSpec
+          Literal $
