@@ -4,53 +4,50 @@
 #include <string_view>
 #include <vector>
 
-// clang-format off
-#define VISITED_AST_NODES   \
-    X(AssignStmt)           \
-    X(BinaryOp)             \
-    X(CallExpr)             \
-    X(CasedBinaryOp)        \
-    X(CommentStmt)          \
-    X(DictAccess)           \
-    X(DictEntry)            \
-    X(DictExpr)             \
-    X(EmptyStmt)            \
-    X(ExprCmd)              \
-    X(FnArgList)            \
-    X(FnParam)              \
-    X(FnParamList)          \
-    X(FnStmt)               \
-    X(ForStmt)              \
-    X(GroupExpr)            \
-    X(HereDocStmt)          \
-    X(IfBranch)             \
-    X(IfStmt)               \
-    X(IndexExpr)            \
-    X(InterpStr)            \
-    X(JumpStmt)             \
-    X(LineSpec)             \
-    X(ListAssignExpr)       \
-    X(ListExpr)             \
-    X(Literal)              \
-    X(LiteralStr)           \
-    X(LockVarStmt)          \
-    X(MethodCallExpr)       \
-    X(Pattern)              \
-    X(Program)              \
-    X(Range)                \
-    X(SliceExpr)            \
-    X(StmtList)             \
-    X(StrConst)             \
-    X(TernaryOp)            \
-    X(TryBranch)            \
-    X(TryStmt)              \
-    X(UnaryOp)              \
-    X(UnletStmt)            \
-    X(Var)                  \
-    X(VarQueryStmt)         \
+#define VISITED_AST_NODES \
+    X(AssignStmt)         \
+    X(BinaryOp)           \
+    X(CallExpr)           \
+    X(CasedBinaryOp)      \
+    X(CommentStmt)        \
+    X(DictAccess)         \
+    X(DictEntry)          \
+    X(DictExpr)           \
+    X(EmptyStmt)          \
+    X(ExprCmd)            \
+    X(FnArgList)          \
+    X(FnParam)            \
+    X(FnParamList)        \
+    X(FnStmt)             \
+    X(ForStmt)            \
+    X(GroupExpr)          \
+    X(HereDocStmt)        \
+    X(IfBranch)           \
+    X(IfStmt)             \
+    X(IndexExpr)          \
+    X(InterpStr)          \
+    X(JumpStmt)           \
+    X(LineSpec)           \
+    X(ListAssignExpr)     \
+    X(ListExpr)           \
+    X(Literal)            \
+    X(LiteralStr)         \
+    X(LockVarStmt)        \
+    X(MethodCallExpr)     \
+    X(Pattern)            \
+    X(Program)            \
+    X(Range)              \
+    X(SliceExpr)          \
+    X(StmtList)           \
+    X(StrConst)           \
+    X(TernaryOp)          \
+    X(TryBranch)          \
+    X(TryStmt)            \
+    X(UnaryOp)            \
+    X(UnletStmt)          \
+    X(Var)                \
+    X(VarQueryStmt)       \
     X(WhileStmt)
-
-// clang-format on
 
 namespace ast
 {

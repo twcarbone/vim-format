@@ -2,22 +2,20 @@
 
 #include "Source.h"
 
-// clang-format off
-
-#define EXPECT_THROW_MSG(stmt, etype, msg) \
-    try \
-    { \
-        stmt; \
-        ADD_FAILURE() << "Expected exception " #etype; \
-    } \
-    catch (const etype& ex) \
-    { \
-        EXPECT_EQ(std::string(ex.what()), std::string(msg)); \
-    } catch (...) { \
+#define EXPECT_THROW_MSG(stmt, etype, msg)                                          \
+    try                                                                             \
+    {                                                                               \
+        stmt;                                                                       \
+        ADD_FAILURE() << "Expected exception " #etype;                              \
+    }                                                                               \
+    catch (const etype& ex)                                                         \
+    {                                                                               \
+        EXPECT_EQ(std::string(ex.what()), std::string(msg));                        \
+    }                                                                               \
+    catch (...)                                                                     \
+    {                                                                               \
         ADD_FAILURE() << "Expected exception " #etype " but caught something else"; \
     }
-
-// clang-format on
 
 //
 // text_test_01
