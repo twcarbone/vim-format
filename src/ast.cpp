@@ -854,12 +854,7 @@ const LineSpec* Range::right() const
 
 std::string Range::toString() const
 {
-    if (m_pSep == nullptr)
-    {
-        return "Range sep=";
-    }
-
-    return "Range sep=" + m_pSep->str();
+    return "Range sep=;" + (m_pSep == nullptr ? "" : m_pSep->str()) + ";";
 }
 
 void Range::accept(ASTVisitor& acASTVisitor) const
