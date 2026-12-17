@@ -779,9 +779,24 @@ bool Lexer::try_push_command()
 {
     if (m_cSource.column() != m_cSource.indent() && m_eState != State::RANGE)
     {
-        return false;
+        for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
+        {
+            const Token* pPrevToken = *rit;
+
+            switch (pPrevToken->type())
+            {
+                case Token::Type::TAB:
+                case Token::Type::SPACE:
+                    continue;
+                case Token::Type::CONTINUATION:
+                    goto maybe_excmd;
+                default:
+                    return false;
+            }
+        }
     }
 
+maybe_excmd:
     for (const Command& lcCommand : m_lCommands)
     {
         if (vf::startswith(m_cSource.remaining_text(), lcCommand.sFull, g_sKeyWordDelimiters))
