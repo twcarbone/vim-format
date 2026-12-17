@@ -106,7 +106,7 @@ tags:
 
 .PHONY: out/lex
 
-# Tip 10-1: $(wildcard ...) expands all matched files in to sorted, space-separated list.
+# Tip 10-1: $(wildcard ...) expands all matched files into sorted, space-separated list.
 VIM_FILES := $(wildcard test/lex/*.vim)
 # Tip 10-2: Shorthand of $(patsubst <from>,<to>,<text>) is $(<text>:<from>=<to>)
 LEX_FILES := $(VIM_FILES:.vim=.lex)
