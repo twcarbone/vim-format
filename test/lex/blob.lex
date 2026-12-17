@@ -1,0 +1,17 @@
+Token EX_ECHO ;echo; pos=0
+Token SPACE ; ; pos=4
+Token BLOB ;0z; pos=5
+Token NEWLINE ;\n; pos=7
+Token EX_ECHO ;echo; pos=8
+Token SPACE ; ; pos=12
+Token BLOB ;0Z; pos=13
+Token NEWLINE ;\n; pos=15
+Token EX_ECHO ;echo; pos=16
+Token SPACE ; ; pos=20
+Token BLOB ;0zaabb; pos=21
+Token NEWLINE ;\n; pos=27
+Token EX_ECHO ;echo; pos=28
+Token SPACE ; ; pos=32
+Token BLOB ;0Z1234; pos=33
+Token NEWLINE ;\n; pos=39
+Token END ;EOF; pos=40
