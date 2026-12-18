@@ -164,18 +164,17 @@ void DocBuilder::visit(const ast::ExprCmd* apExprCmd)
 
     push_group();
     {
-        if (apExprCmd->count() != nullptr)
+        if (apExprCmd->range() != nullptr)
         {
-            push_text(apExprCmd->count()->str());
-            push_line(Settings::SpaceAfterRange);
+            apExprCmd->range()->accept(*this);
         }
 
         push_text(apExprCmd->ex_cmd()->str());
 
-        for (ast::Node* pChildNode : apExprCmd->children())
+        for (size_t i = 1; i < apExprCmd->children().size(); i++)
         {
             m_pDeferredDoc = line_or_space(Settings::SpaceAfterExprCmd);
-            pChildNode->accept(*this);
+            apExprCmd->children().at(i)->accept(*this);
         }
     }
     pop();
@@ -619,6 +618,38 @@ void DocBuilder::visit(const ast::Program* apNode)
     push_break();
 }
 
+void DocBuilder::visit(const ast::LineSpec* apLineSpec)
+{
+    for (const ast::Node* pChildNode : apLineSpec->children())
+    {
+        pChildNode->accept(*this);
+    }
+}
+
+void DocBuilder::visit(const ast::Range* apRange)
+{
+    m_pDeferredDoc = nullptr;
+
+    push_group();
+    {
+        if (apRange->left() != nullptr)
+        {
+            apRange->left()->accept(*this);
+        }
+
+        if (apRange->sep() != nullptr)
+        {
+            push_text(apRange->sep()->str());
+        }
+
+        if (apRange->right() != nullptr)
+        {
+            apRange->right()->accept(*this);
+        }
+    }
+    pop();
+}
+
 void DocBuilder::visit(const ast::SliceExpr* apNode)
 {
     apNode->sliceable()->accept(*this);
@@ -865,6 +896,9 @@ doc::Doc* DocBuilder::line_or_space(size_t anWidth, bool abTrailingWhitespace)
 
 void DocBuilder::push_deferred_doc()
 {
+    // We "defer" a doc (usually whitespace) because the node we are currently visiting
+    // decides what whitespace to include in the next node.
+
     if (m_pDeferredDoc == nullptr)
     {
         return;

@@ -93,12 +93,9 @@ protected:
     }
 };
 
-TEST_F(SingleTokenTest, single_blob)
+TEST_F(LexerTest, test_blob)
 {
-    do_test("0z", Token::Type::BLOB);
-    do_test("0Z", Token::Type::BLOB);
-    do_test("0Zaabb", Token::Type::BLOB);
-    do_test("0Z1234", Token::Type::BLOB);
+    test_file("test/lex/blob.vim");
 }
 
 TEST_F(SingleTokenTest, single_whitespace)

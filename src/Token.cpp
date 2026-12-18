@@ -19,11 +19,6 @@ Token::~Token()
 {
 }
 
-bool Token::is_ambiguous() const
-{
-    return TypeToStr(m_eType).substr(0, 4) == "GEN_";
-}
-
 bool Token::is_assignment() const
 {
     switch (m_eType)
@@ -75,6 +70,11 @@ void Token::setType(Type aeType)
 }
 
 std::string Token::str() const
+{
+    return m_sStr;
+}
+
+std::string_view Token::strv() const
 {
     return m_sStr;
 }

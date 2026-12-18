@@ -3,7 +3,8 @@ Program
     FnStmt One ! range abort dict <>
       FnParamList
       StmtList
-        ExprCmd echo -count <>
+        ExprCmd echo <>
+          NULL
           Literal 1
         FnStmt Inner ! closure <>
           FnParamList
@@ -37,7 +38,8 @@ Program
           Var a
           NULL
       StmtList
-        ExprCmd echo -count <>
+        ExprCmd echo <>
+          NULL
           Literal 1
     EmptyStmt <>
     FnStmt Five ! <>
@@ -49,10 +51,12 @@ Program
           Var ...
           NULL
       StmtList
-        ExprCmd echo -count <>
+        ExprCmd echo <>
+          NULL
           Literal 1
     EmptyStmt <>
-    ExprCmd eval -count <>
+    ExprCmd eval <>
+      NULL
       CallExpr
         Var Five
         FnArgList
@@ -71,5 +75,24 @@ Program
           Var b
           Var is
       StmtList
-        ExprCmd echo -count <>
+        ExprCmd echo <>
+          NULL
+          Literal 1
+    EmptyStmt <>
+    ExprCmd call <>
+      NULL
+      CallExpr
+        Var Three
+        FnArgList
+          Literal 1
+    ExprCmd call <>
+      Range sep=;,;
+        LineSpec
+          Literal 17
+        LineSpec
+          Literal +
+          Literal 2
+      CallExpr
+        Var Four
+        FnArgList
           Literal 1

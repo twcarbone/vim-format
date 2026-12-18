@@ -31,6 +31,7 @@ Lexer::Lexer(const Context& acContext) :
         //  let item = 1
         //  ^~~
         { "break", Token::Type::EX_BREAK , "brea"},
+        { "call", Token::Type::EX_CALL, "cal"},
         { "continue", Token::Type::EX_CONTINUE , "con"},
         { "finish", Token::Type::EX_FINISH , "fini"},
         { "echo", Token::Type::EX_ECHO , "ec"},
@@ -48,6 +49,7 @@ Lexer::Lexer(const Context& acContext) :
         { "if", Token::Type::EX_IF },
         { "in", Token::Type::IN },
         { "let", Token::Type::EX_LET },
+        { "print", Token::Type::EX_PRINT, "p" },
         { "unlet", Token::Type::EX_UNLET , "unl"},
         { "lockvar", Token::Type::EX_LOCKVAR , "lockv"},
         { "unlockvar", Token::Type::EX_UNLOCKVAR , "unlo"},
@@ -126,24 +128,24 @@ Lexer::Lexer(const Context& acContext) :
         { "$'", Token::Type::STR_INTERP_SQUOTE },
         { "$\"", Token::Type::STR_INTERP_DQUOTE },
         { "$", Token::Type::SIG_ENV },
-        { "!", Token::Type::GEN_EXCLAMATION },
+        { "!" },
         { "#", Token::Type::OP_MATCH_CASE },
         { "%", Token::Type::OP_MODULO },
         { "&", Token::Type::SIG_OPT },
         { "(", Token::Type::L_PAREN },
         { ")", Token::Type::R_PAREN },
         { "*", Token::Type::OP_MUL },
-        { "+", Token::Type::GEN_PLUS },
+        { "+" },
         { ",", Token::Type::COMMA },
-        { "-", Token::Type::GEN_MINUS },
-        { ".", Token::Type::GEN_DOT },
-        { "/", Token::Type::GEN_SLASH },
+        { "-" },
+        { "." },
+        { "/" },
         { ";", Token::Type::SEMICOLON },
         { ":", Token::Type::COLON },
         { "<", Token::Type::OP_LT },
         { "=", Token::Type::ASSIGN_EQ },
         { ">", Token::Type::OP_GT },
-        { "?", Token::Type::GEN_QUESTION },
+        { "?" },
         { "[", Token::Type::L_BRACKET },
         { "]", Token::Type::R_BRACKET },
         { "{", Token::Type::L_BRACE },
@@ -213,6 +215,30 @@ void Lexer::extract_tokens()
 
     switch (m_eState)
     {
+        case State::RANGE:
+            try_push_command();
+            m_eState = State::NONE;
+            return;
+        case State::HEREDOC:
+            if (!try_push_heredoc_endmarker())
+            {
+                push_heredoc_string();
+            }
+
+            return;
+        case State::INTERP_STR_SQUOTE:
+            push_interp_literal_string();
+            return;
+        case State::INTERP_STR_DQUOTE:
+            push_interp_string_constant();
+            return;
+        case State::HEREDOC_EVAL_STR:
+            if (!try_push_heredoc_endmarker())
+            {
+                push_heredoc_eval_string();
+            }
+
+            return;
         case State::HEREDOC_EVAL_START:
         case State::HEREDOC_START:
             if (std::isupper(c))
@@ -268,6 +294,11 @@ void Lexer::extract_tokens()
             // Fallthrough so we still process regular tokens in the expression.
             [[fallthrough]];
         case State::NONE:
+            if (try_push_range())
+            {
+                m_eState = State::RANGE;
+            }
+
             if (try_push_register() || try_push_comment() || try_push_continuation())
             {
                 return;
@@ -292,7 +323,8 @@ void Lexer::extract_tokens()
                     case Token::Type::STR_INTERP_SQUOTE:
                         push_interp_literal_string();
                         return;
-                    case Token::Type::SLASH:
+                    case Token::Type::FWD_SEARCH:
+                    case Token::Type::REV_SEARCH:
                         // TODO (gh-170): :catch /{pattern}/ can be delimited with any character
                         push_pattern();
                         return;
@@ -323,28 +355,6 @@ void Lexer::extract_tokens()
             }
 
             break;
-        case State::HEREDOC:
-            if (!try_push_heredoc_endmarker())
-            {
-                push_heredoc_string();
-            }
-
-            return;
-        case State::INTERP_STR_SQUOTE:
-            push_interp_literal_string();
-            return;
-        case State::INTERP_STR_DQUOTE:
-            push_interp_string_constant();
-            return;
-        case State::HEREDOC_EVAL_STR:
-            if (!try_push_heredoc_endmarker())
-            {
-                push_heredoc_eval_string();
-            }
-
-            return;
-        default:
-            throw std::runtime_error("Lexer::match(): fall-thru to unknown state");
     }
 
     throw std::runtime_error("Error: unrecognized token.\n\n" + m_cSource.context());
@@ -375,157 +385,6 @@ void Lexer::next_state()
         default:
             throw std::runtime_error("attempted Lexer::next_state from non-transitioning state");
     }
-}
-
-bool Lexer::disambiguate(Token* apCurrentToken)
-{
-    // 1. Try disambiguating depending on preceding tokens.
-    for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
-    {
-        const Token* pPrevToken = *rit;
-
-        switch (apCurrentToken->type())
-        {
-            case Token::Type::GEN_MINUS:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::FLOAT:
-                    case Token::Type::STRING:
-                    case Token::Type::INTEGER:
-                    case Token::Type::R_PAREN:
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_SUB);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_UNARY_MINUS);
-                }
-
-                break;
-            case Token::Type::GEN_PLUS:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::FLOAT:
-                    case Token::Type::STRING:
-                    case Token::Type::INTEGER:
-                    case Token::Type::R_PAREN:
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_ADD);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_UNARY_PLUS);
-                }
-
-                break;
-            case Token::Type::GEN_QUESTION:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::OP_EQUAL:
-                    case Token::Type::OP_NEQUAL:
-                    case Token::Type::OP_GT:
-                    case Token::Type::OP_GTE:
-                    case Token::Type::OP_LT:
-                    case Token::Type::OP_LTE:
-                    case Token::Type::OP_MATCH:
-                    case Token::Type::OP_NMATCH:
-                    case Token::Type::OP_IS:
-                    case Token::Type::OP_ISNOT:
-                        apCurrentToken->setType(Token::Type::OP_IGNORE_CASE);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_TERNARY_IF);
-                }
-
-                break;
-            case Token::Type::GEN_EXCLAMATION:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                        apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-                        break;
-                    case Token::Type::EX_FUNCTION:
-                    case Token::Type::EX_UNLET:
-                    case Token::Type::EX_LOCKVAR:
-                    case Token::Type::EX_UNLOCKVAR:
-                    case Token::Type::CONTINUATION:
-                        apCurrentToken->setType(Token::Type::OP_BANG);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-                }
-
-                break;
-            case Token::Type::GEN_DOT:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::IDENTIFIER:
-                        apCurrentToken->setType(Token::Type::OP_DOT);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_CAT_OLD);
-                }
-
-                break;
-            case Token::Type::GEN_SLASH:
-                switch (pPrevToken->type())
-                {
-                    case Token::Type::TAB:
-                    case Token::Type::SPACE:
-                    case Token::Type::CONTINUATION:
-                        continue;
-                    case Token::Type::EX_CATCH:
-                        apCurrentToken->setType(Token::Type::SLASH);
-                        break;
-                    default:
-                        apCurrentToken->setType(Token::Type::OP_DIV);
-                }
-
-                break;
-            default:
-                break;
-        }
-
-        // 2. Stop looking at preceding tokens if the current token was disambiguated.
-        if (!apCurrentToken->is_ambiguous())
-        {
-            break;
-        }
-    }
-
-    // 3. If the token is still not disambiguated, it may because there were zero
-    //    preceding tokens, or all preceding tokens were whitespace. Some tokens can be
-    //    disambiguated in this case.
-    switch (apCurrentToken->type())
-    {
-        case Token::Type::GEN_MINUS:
-            apCurrentToken->setType(Token::Type::OP_UNARY_MINUS);
-            break;
-        case Token::Type::GEN_PLUS:
-            apCurrentToken->setType(Token::Type::OP_UNARY_PLUS);
-            break;
-        case Token::Type::GEN_EXCLAMATION:
-            apCurrentToken->setType(Token::Type::OP_LOGICAL_NOT);
-            break;
-        default:
-            break;
-    }
-
-    // 4. Return true only if the current token was disambiguated.
-    return !apCurrentToken->is_ambiguous();
 }
 
 bool Lexer::try_push_comment()
@@ -602,6 +461,114 @@ bool Lexer::try_push_register()
     throw VimError("E354", m_cSource.context());
 }
 
+bool Lexer::try_push_range()
+{
+    if (m_cSource.column() != m_cSource.indent())
+    {
+        // A range or count must be the first non-whitespace of the line.
+        return false;
+    }
+
+    const size_t lnStartPos = m_cSource.pos();
+
+    while (true)
+    {
+        const char c = m_cSource.remaining_text().at(0);
+
+        if (c == '.')
+        {
+            push_token(Token::Type::RNG_CURR_LINE, c);
+        }
+        else if (c == '$')
+        {
+            push_token(Token::Type::RNG_LAST_LINE, c);
+        }
+        else if (c == '%')
+        {
+            push_token(Token::Type::RNG_ENTIRE_FILE, c);
+        }
+        else if (c == '\'')
+        {
+            if (m_cSource.remaining_text().size() > 1)
+            {
+                const char c1 = m_cSource.remaining_text().at(1);
+                std::string_view marks = "[]<>'\"^.(){}";
+
+                if (std::isalnum(c1) || std::string_view(marks).find(c1) != std::string_view::npos)
+                {
+                    push_token(Token::Type::RNG_MARK, m_cSource.remaining_text().substr(0, 2));
+                }
+                else
+                {
+                    throw VimError("E78", m_cSource.context());
+                }
+            }
+        }
+        else if (c == '/')
+        {
+            push_token(Token::Type::FWD_SEARCH, c);
+            push_pattern();
+        }
+        else if (c == '\\')
+        {
+            if (m_cSource.remaining_text().size() < 2)
+            {
+                continue;
+            }
+
+            switch (m_cSource.remaining_text().at(1))
+            {
+                case '/':
+                    push_token(Token::Type::RNG_SEARCH_NEXT, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                case '?':
+                    push_token(Token::Type::RNG_SEARCH_PREV, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                case '&':
+                    push_token(Token::Type::RNG_SUBST_NEXT, m_cSource.remaining_text().substr(0, 2));
+                    break;
+                default:
+                    break;
+            }
+        }
+        else if (c == '?')
+        {
+            push_token(Token::Type::REV_SEARCH, c);
+            push_pattern();
+        }
+        else if (c == '+')
+        {
+            push_token(Token::Type::RNG_ADD, c);
+        }
+        else if (c == '-')
+        {
+            push_token(Token::Type::RNG_SUB, c);
+        }
+        else if (c == ';')
+        {
+            push_token(Token::Type::SEMICOLON, c);
+        }
+        else if (c == ',')
+        {
+            push_token(Token::Type::COMMA, c);
+        }
+        else if (std::isdigit(c))
+        {
+            int lnBase;
+            std::string_view lsLexeme;
+            if (vf::startswith_int(m_cSource.remaining_text(), lsLexeme, &lnBase))
+            {
+                push_token(Token::Type::RNG_ABS_LINE, lsLexeme);
+            }
+        }
+        else
+        {
+            // The source position will have moved if we pushed any tokens of the range.
+            return m_cSource.pos() > lnStartPos;
+        }
+    }
+}
+
 bool Lexer::try_push_continuation()
 {
     // A line continuation consists of a newline, optional whitespace, and a backslash.
@@ -649,11 +616,168 @@ bool Lexer::try_push_symbol()
 {
     for (const Symbol& lcSymbol : m_lSymbols)
     {
-        if (vf::startswith(m_cSource.remaining_text(), lcSymbol.sLexeme))
+        if (!vf::startswith(m_cSource.remaining_text(), lcSymbol.sLexeme))
+        {
+            continue;
+        }
+
+        if (lcSymbol.eTokenType != Token::Type::NONE)
         {
             push_token(lcSymbol.eTokenType, lcSymbol.sLexeme);
             return true;
         }
+
+        // Found a matching symbol, but it is ambiguous.
+        for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
+        {
+            const Token* pPrevToken = *rit;
+
+            if (lcSymbol.sLexeme == "-")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::FLOAT:
+                    case Token::Type::STRING:
+                    case Token::Type::INTEGER:
+                    case Token::Type::R_PAREN:
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_SUB, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_UNARY_MINUS, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "+")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::FLOAT:
+                    case Token::Type::STRING:
+                    case Token::Type::INTEGER:
+                    case Token::Type::R_PAREN:
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_ADD, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_UNARY_PLUS, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "?")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::OP_EQUAL:
+                    case Token::Type::OP_NEQUAL:
+                    case Token::Type::OP_GT:
+                    case Token::Type::OP_GTE:
+                    case Token::Type::OP_LT:
+                    case Token::Type::OP_LTE:
+                    case Token::Type::OP_MATCH:
+                    case Token::Type::OP_NMATCH:
+                    case Token::Type::OP_IS:
+                    case Token::Type::OP_ISNOT:
+                        push_token(Token::Type::OP_IGNORE_CASE, lcSymbol.sLexeme);
+                        break;
+                    case Token::Type::NEWLINE:
+                        // For now, '?' marks the beginning a of a range pattern, and
+                        // that must be the first non-blank of the line.
+                        push_token(Token::Type::REV_SEARCH, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_TERNARY_IF, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "!")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                        push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+                        break;
+                    case Token::Type::EX_FUNCTION:
+                    case Token::Type::EX_UNLET:
+                    case Token::Type::EX_LOCKVAR:
+                    case Token::Type::EX_UNLOCKVAR:
+                    case Token::Type::CONTINUATION:
+                        push_token(Token::Type::OP_BANG, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == ".")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::IDENTIFIER:
+                        push_token(Token::Type::OP_DICTACCESS, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_CAT_OLD, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+            else if (lcSymbol.sLexeme == "/")
+            {
+                switch (pPrevToken->type())
+                {
+                    case Token::Type::TAB:
+                    case Token::Type::SPACE:
+                    case Token::Type::CONTINUATION:
+                        continue;
+                    case Token::Type::EX_CATCH:
+                        push_token(Token::Type::FWD_SEARCH, lcSymbol.sLexeme);
+                        break;
+                    default:
+                        push_token(Token::Type::OP_DIV, lcSymbol.sLexeme);
+                }
+
+                return true;
+            }
+        }
+
+        // No preceding tokens, or all are whitespace.
+        if (lcSymbol.sLexeme == "-")
+        {
+            push_token(Token::Type::OP_UNARY_MINUS, lcSymbol.sLexeme);
+            return true;
+        }
+        else if (lcSymbol.sLexeme == "+")
+        {
+            push_token(Token::Type::OP_UNARY_PLUS, lcSymbol.sLexeme);
+            return true;
+        }
+        else if (lcSymbol.sLexeme == "!")
+        {
+            push_token(Token::Type::OP_LOGICAL_NOT, lcSymbol.sLexeme);
+            return true;
+        }
+
+        throw std::runtime_error("Error: cannot disambiguate.\n\n" + m_cSource.context());
     }
 
     return false;
@@ -661,10 +785,7 @@ bool Lexer::try_push_symbol()
 
 bool Lexer::try_push_command()
 {
-    // A command must appear either as the first non-whitespace of the line, or preceded
-    // by optional whitespace plus a line continuation or integer (eg, [n]echow).
-
-    if (m_cSource.column() != m_cSource.indent())
+    if (m_cSource.column() != m_cSource.indent() && m_eState != State::RANGE)
     {
         for (auto rit = m_lTokens.crbegin(); rit != m_lTokens.crend(); rit++)
         {
@@ -675,7 +796,6 @@ bool Lexer::try_push_command()
                 case Token::Type::TAB:
                 case Token::Type::SPACE:
                     continue;
-                case Token::Type::INTEGER:
                 case Token::Type::CONTINUATION:
                     goto maybe_excmd;
                 default:
@@ -685,9 +805,6 @@ bool Lexer::try_push_command()
     }
 
 maybe_excmd:
-
-    // We passed the initial checks. Now see if string matches.
-
     for (const Command& lcCommand : m_lCommands)
     {
         if (vf::startswith(m_cSource.remaining_text(), lcCommand.sFull, g_sKeyWordDelimiters))
@@ -938,11 +1055,6 @@ void Lexer::push_token(Token::Type aeTokenType, const std::string& asLexeme)
 
 void Lexer::push_token(Token* apToken)
 {
-    if (apToken->is_ambiguous() && !disambiguate(apToken))
-    {
-        throw std::runtime_error("Error: cannot disambiguate.\n\n" + m_cSource.context());
-    }
-
     if (apToken->type() != Token::Type::END)
     {
         m_cSource.advance(apToken->str().size());
@@ -1170,21 +1282,25 @@ void Lexer::push_heredoc_eval_string()
 
 void Lexer::push_pattern()
 {
+    vf::ensure(m_lTokens.size() > 0, __PRETTY_FUNCTION__, "must have at least 1 extracted token");
+
     // TODO (gh-141): Add support for escaped forward slash in patterns
 
     std::string_view lsRemainingText = m_cSource.remaining_text();
+    Token* pPrevToken = m_lTokens.back();
 
     for (size_t i = 0; i < lsRemainingText.size(); i++)
     {
         const char c = lsRemainingText[i];
 
-        if (c != '/')
+        // A pattern must end with the same character that started it.
+        if (pPrevToken->strv().find(c) == std::string_view::npos)
         {
             continue;
         }
 
         push_token(Token::Type::STRING, lsRemainingText.substr(0, i));
-        push_token(Token::Type::SLASH, c);
+        push_token(pPrevToken->type(), c);
         return;
     }
 }

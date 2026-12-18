@@ -64,6 +64,11 @@ TEST_F(RenderTest, ast_lockvar)
     test_file("test/ast/lockvar.vim", "test/ast/lockvar.vim");
 }
 
+TEST_F(RenderTest, ast_range)
+{
+    test_file("test/ast/range.vim", "test/ast/range.vim");
+}
+
 TEST_F(RenderTest, column_simple)
 {
     m_cContext.settings().ColumnLimit = 20;

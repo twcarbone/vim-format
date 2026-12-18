@@ -8,6 +8,7 @@
 #define TOKEN_TYPE_LIST \
         X(NONE)                                                                                 \
         X(EX_BREAK)                                                                             \
+        X(EX_CALL)                                                                              \
         X(EX_CATCH)                                                                             \
         X(EX_CONST)                                                                             \
         X(EX_CONTINUE)                                                                          \
@@ -33,6 +34,7 @@
         X(EX_FUNCTION)                                                                          \
         X(EX_IF)                                                                                \
         X(EX_LET)                                                                               \
+        X(EX_PRINT)                                                                             \
         X(EX_LOCKVAR)                                                                           \
         X(EX_RETURN)                                                                            \
         X(EX_SET)                                                                               \
@@ -41,12 +43,6 @@
         X(EX_UNLET)                                                                             \
         X(EX_UNLOCKVAR)                                                                         \
         X(EX_WHILE)                                                                             \
-        X(GEN_PLUS)                                                                             \
-        X(GEN_MINUS)                                                                            \
-        X(GEN_QUESTION)                                                                         \
-        X(GEN_EXCLAMATION)                                                                      \
-        X(GEN_DOT)                                                                              \
-        X(GEN_SLASH)                                                                            \
         X(OP_ADD)                                                                               \
         X(OP_SUB)                                                                               \
         X(OP_UNARY_PLUS)                                                                        \
@@ -72,12 +68,22 @@
         X(OP_FALSEY)                                                                            \
         X(OP_LSHIFT)                                                                            \
         X(OP_RSHIFT)                                                                            \
-        X(OP_DOT)                   /* Dict access */                                           \
+        X(OP_DICTACCESS)                                                                        \
         X(OP_CAT_OLD)                                                                           \
         X(OP_CAT_NEW)                                                                           \
         X(OP_LOGICAL_NOT)                                                                       \
         X(OP_BANG)                                                                              \
         X(OP_METHOD)                                                                            \
+        X(RNG_ABS_LINE)             /* {number} */                                              \
+        X(RNG_CURR_LINE)            /* . */                                                     \
+        X(RNG_LAST_LINE)            /* $ */                                                     \
+        X(RNG_ENTIRE_FILE)          /* % */                                                     \
+        X(RNG_MARK)                 /* '<mark> */                                               \
+        X(RNG_ADD)                  /* + */                                                     \
+        X(RNG_SUB)                  /* - */                                                     \
+        X(RNG_SEARCH_NEXT)          /* \/ */                                                    \
+        X(RNG_SEARCH_PREV)          /* \? */                                                    \
+        X(RNG_SUBST_NEXT)           /* \& */                                                    \
         X(SIG_ENV)                                                                              \
         X(SIG_REG)                                                                              \
         X(SIG_OPT)                                                                              \
@@ -99,7 +105,8 @@
         X(ASSIGN_CAT_OLD)                                                                       \
         X(ASSIGN_CAT_NEW)                                                                       \
         X(ASSIGN_HEREDOC)                                                                       \
-        X(SLASH)                    /* delimits a /{pattern}/ */                                \
+        X(FWD_SEARCH)               /* delimits a /{pattern}/ */                                \
+        X(REV_SEARCH)               /* ? */                                                     \
         X(L_PAREN)                                                                              \
         X(R_PAREN)                                                                              \
         X(L_BRACKET)                                                                            \
@@ -152,7 +159,6 @@ public:
 
     ~Token();
 
-    bool is_ambiguous() const;
     bool is_assignment() const;
     bool is_horizontal_wp() const;
     bool is_vertical_wp() const;
@@ -163,6 +169,7 @@ public:
     size_t source_pos() const;
 
     std::string str() const;
+    std::string_view strv() const;
 
     std::string toString() const;
 

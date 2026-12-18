@@ -68,3 +68,8 @@ TEST_F(ASTTest, repeat)
 {
     test_file("test/ast/repeat.vim");
 }
+
+TEST_F(ASTTest, range)
+{
+    test_file("test/ast/range.vim");
+}

@@ -17,6 +17,18 @@ public:
     ast::Program* root() const;
 
 private:
+    // clang-format off
+    enum ExCmdFlags : uint32_t
+    {
+        ex_none         = 0,
+        ex_count_opt    = 1U << 1,  // Optional count       :[N]echow[indow]
+        ex_range_opt    = 1U << 2,  // Optional range       :[range]cal[l]
+        ex_count_rqd    = 1U << 3,  // Required count       :{count}q[uit]
+        ex_range_rqd    = 1U << 4,  // Required range       :{range}fo[ld]
+    };
+
+    // clang-format on
+
     ast::Program* m_pRoot;
     Source m_cSource;
 
@@ -27,10 +39,13 @@ private:
     Tokens m_lTokens;
     const std::unordered_map<Token::Type, std::pair<int, int> > m_mOpBindingPower;
 
+    const std::unordered_map<Token::Type, ExCmdFlags> m_mExCmdFlags;
+
     ast::Var* var();
-    ast::Stmt* stmt();
+    ast::Stmt* ex_cmd_stmt();
     ast::Stmt* let_stmt();
     ast::Expr* expr(int min_binding_power = 0);
+    ast::Range* range_expr();
     ast::IfStmt* if_stmt();
     ast::FnStmt* fn_stmt();
     ast::Program* program();
@@ -39,6 +54,7 @@ private:
     ast::StrExpr* str_expr();
     ast::TryStmt* try_stmt();
     ast::Pattern* pattern();
+    ast::LineSpec* linespec();
     ast::StmtList* stmt_list();
     ast::JumpStmt* jump_stmt();
     ast::ListExpr* list_expr();
@@ -57,7 +73,7 @@ private:
     ast::VarQueryStmt* var_query_stmt();
     ast::ListAssignExpr* list_assign_expr();
 
-    Token* m_pCount;
+    ast::Range* m_pRange;
 
     std::vector<ast::Expr*> names();
 
@@ -67,6 +83,8 @@ private:
 
     bool chk_let_query();
     bool chk_heredoc_assign();
+
+    void chk_excmd_flags();
 
     Token* curr() const;
 

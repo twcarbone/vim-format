@@ -46,7 +46,37 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::L_PAREN, { 85, 0 } },
         { Token::Type::L_BRACKET, { 90, 0 } },
         { Token::Type::COLON, { 90, 91 } },
-        { Token::Type::OP_DOT, { 90, 91 } },
+        { Token::Type::OP_DICTACCESS, { 90, 91 } },
+    },
+    m_mExCmdFlags {
+        // clang-format off
+        { Token::Type::EX_BREAK, ex_none },
+        { Token::Type::EX_CALL, ex_range_opt },
+        { Token::Type::EX_CONST, ex_none },
+        { Token::Type::EX_CONTINUE, ex_none },
+        { Token::Type::EX_ECHO, ex_none },
+        { Token::Type::EX_ECHOCONSOLE, ex_none },
+        { Token::Type::EX_ECHOERR, ex_none },
+        { Token::Type::EX_ECHOHL, ex_none },
+        { Token::Type::EX_ECHOMSG, ex_none },
+        { Token::Type::EX_ECHON, ex_none },
+        { Token::Type::EX_ECHOWINDOW, ex_count_opt },
+        { Token::Type::EX_EVAL, ex_none },
+        { Token::Type::EX_EXECUTE, ex_none },
+        { Token::Type::EX_FINISH, ex_none },
+        { Token::Type::EX_FOR, ex_none },
+        { Token::Type::EX_FUNCTION, ex_none },
+        { Token::Type::EX_IF, ex_none },
+        { Token::Type::EX_LET, ex_none },
+        { Token::Type::EX_LOCKVAR, ex_none },
+        { Token::Type::EX_PRINT, ex_range_opt },
+        { Token::Type::EX_RETURN, ex_none },
+        { Token::Type::EX_THROW, ex_none },
+        { Token::Type::EX_TRY, ex_none },
+        { Token::Type::EX_UNLET, ex_none },
+        { Token::Type::EX_UNLOCKVAR, ex_none },
+        { Token::Type::EX_WHILE, ex_none },
+        // clang-format on
     }
 {
 }
@@ -178,63 +208,57 @@ ast::StmtList* ASTParser::stmt_list()
             case Token::Type::EX_ENDWHILE:
             case Token::Type::EX_ENDFUNCTION:
                 return pStmtList;
+            case Token::Type::COMMENT:
+                pStmtList->push(comment_stmt());
+                break;
+            case Token::Type::NEWLINE:
+                pStmtList->push(new ast::EmptyStmt());
+                break;
             default:
-                pStmtList->push(stmt());
+                pStmtList->push(ex_cmd_stmt());
 
                 if (curr()->type() == Token::Type::COMMENT)
                 {
                     pStmtList->push(comment_stmt());
                 }
-
-                consume(Token::Type::NEWLINE);
         }
+
+        consume(Token::Type::NEWLINE);
     }
 }
 
-ast::Stmt* ASTParser::stmt()
+ast::Stmt* ASTParser::ex_cmd_stmt()
 {
     // TODO (gh-5): BREAK and CONTINUE are only allowed during an iteration
     // TODO (gh-31): RETURN only allowed in function
 
     ast::Stmt* pStmt;
 
-    m_pCount = nullptr;
+    m_pRange = range_expr();
 
-    if (consume_optional(Token::Type::INTEGER))
-    {
-        m_pCount = m_lTokens.peek(-1, Flags::skipws);
-    }
+    chk_excmd_flags();
 
     switch (curr()->type())
     {
-        case Token::Type::COMMENT:
-            pStmt = comment_stmt();
-            break;
         case Token::Type::EX_IF:
-            ensure_no_range();
             pStmt = if_stmt();
             break;
         case Token::Type::EX_TRY:
-            ensure_no_range();
             pStmt = try_stmt();
             break;
         case Token::Type::EX_WHILE:
-            ensure_no_range();
             pStmt = while_stmt();
             break;
         case Token::Type::EX_BREAK:
         case Token::Type::EX_CONTINUE:
         case Token::Type::EX_RETURN:
         case Token::Type::EX_FINISH:
-            ensure_no_range();
             pStmt = jump_stmt();
             break;
         case Token::Type::EX_FUNCTION:
-            ensure_no_range();
             pStmt = fn_stmt();
             break;
         case Token::Type::EX_FOR:
-            ensure_no_range();
             pStmt = for_stmt();
             break;
         case Token::Type::EX_ECHO:
@@ -246,29 +270,21 @@ ast::Stmt* ASTParser::stmt()
         case Token::Type::EX_THROW:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_EXECUTE:
-            // test/error/E481_1.out
-            ensure_no_range();
-            pStmt = expr_cmd();
-            break;
         case Token::Type::EX_ECHOWINDOW:
+        case Token::Type::EX_CALL:
+        case Token::Type::EX_PRINT:
             pStmt = expr_cmd();
             break;
         case Token::Type::EX_LET:
         case Token::Type::EX_CONST:
-            ensure_no_range();
             pStmt = let_stmt();
             break;
         case Token::Type::EX_UNLET:
-            ensure_no_range();
             pStmt = unlet_stmt();
             break;
         case Token::Type::EX_LOCKVAR:
         case Token::Type::EX_UNLOCKVAR:
-            ensure_no_range();
             pStmt = lockvar_stmt();
-            break;
-        case Token::Type::NEWLINE:
-            pStmt = new ast::EmptyStmt();
             break;
         default:
             break;
@@ -289,7 +305,7 @@ ast::TryBranch* ASTParser::try_branch()
     switch (pExCmd->type())
     {
         case Token::Type::EX_CATCH:
-            if (curr()->type() == Token::Type::SLASH)
+            if (curr()->type() == Token::Type::FWD_SEARCH)
             {
                 pPattern = pattern();
             }
@@ -1021,6 +1037,7 @@ ast::ListAssignExpr* ASTParser::list_assign_expr()
 // 3317283107
 // 2769173961
 // 0330570849
+// 2774610658
 ast::ExprCmd* ASTParser::expr_cmd()
 {
     Token* pCmd = curr();
@@ -1035,11 +1052,14 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_ECHOCONSOLE:
         case Token::Type::EX_EXECUTE:
-            return new ast::ExprCmd(m_pCount, pCmd, names());
+            return new ast::ExprCmd(m_pRange, pCmd, names());
         case Token::Type::EX_THROW:
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
-            return new ast::ExprCmd(m_pCount, pCmd, expr());
+        case Token::Type::EX_CALL:
+            return new ast::ExprCmd(m_pRange, pCmd, expr());
+        case Token::Type::EX_PRINT:
+            return new ast::ExprCmd(m_pRange, pCmd);
         default:
             throw_unexpected_token();
     }
@@ -1261,6 +1281,77 @@ loop_end:
     return llNames;
 }
 
+ast::LineSpec* ASTParser::linespec()
+{
+    std::vector<ast::Expr*> lParts;
+
+    size_t lnStartPos = m_lTokens.pos();
+
+    while (true)
+    {
+        switch (curr()->type())
+        {
+            case Token::Type::FWD_SEARCH:
+            case Token::Type::REV_SEARCH:
+                lParts.push_back(pattern());
+                break;
+            case Token::Type::RNG_ABS_LINE:
+            case Token::Type::RNG_CURR_LINE:
+            case Token::Type::RNG_LAST_LINE:
+            case Token::Type::RNG_ENTIRE_FILE:
+            case Token::Type::RNG_MARK:
+            case Token::Type::RNG_ADD:
+            case Token::Type::RNG_SUB:
+            case Token::Type::RNG_SEARCH_NEXT:
+            case Token::Type::RNG_SEARCH_PREV:
+            case Token::Type::RNG_SUBST_NEXT:
+                lParts.push_back(new ast::Literal(curr()));
+                consume(curr()->type());
+                break;
+            case Token::Type::COMMA:
+            case Token::Type::SEMICOLON:
+            default:
+                goto loop_end;
+        }
+    }
+
+loop_end:
+    if (m_lTokens.pos() == lnStartPos)
+    {
+        return nullptr;
+    }
+
+    return new ast::LineSpec(std::move(lParts));
+}
+
+ast::Range* ASTParser::range_expr()
+{
+    ast::LineSpec* pLeft = nullptr;
+    ast::LineSpec* pRight = nullptr;
+    Token* pSep = nullptr;
+
+    pLeft = linespec();
+
+    switch (curr()->type())
+    {
+        case Token::Type::COMMA:
+        case Token::Type::SEMICOLON:
+            pSep = curr();
+            consume(curr()->type());
+            pRight = linespec();
+            break;
+        default:
+            if (pLeft == nullptr)
+            {
+                // We didn't parse a left-hard side LineSpec, and we didn't get a
+                // separator. So we aren't at a range.
+                return nullptr;
+            }
+    }
+
+    return new ast::Range(pSep, pLeft, pRight);
+}
+
 ast::Expr* ASTParser::expr(int anMinBindingPower)
 {
     ast::Expr* pLhs = nullptr;
@@ -1362,7 +1453,7 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
             // expr6
             case Token::Type::OP_ADD:
             case Token::Type::OP_SUB:
-            case Token::Type::OP_DOT:
+            case Token::Type::OP_DICTACCESS:
             case Token::Type::OP_CAT_OLD:
             case Token::Type::OP_CAT_NEW:
             // expr7
@@ -1481,7 +1572,7 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
 
                 break;
             }
-            case Token::Type::OP_DOT:
+            case Token::Type::OP_DICTACCESS:
                 pRhs = expr(lnRhsOpBindingPower);
                 pLhs = new ast::DictAccess(pOp, pLhs, pRhs);
                 break;
@@ -1495,7 +1586,16 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
 ast::Pattern* ASTParser::pattern()
 {
     Token* pLDelim = curr();
-    consume(Token::Type::SLASH);
+
+    switch (curr()->type())
+    {
+        case Token::Type::FWD_SEARCH:
+        case Token::Type::REV_SEARCH:
+            consume(curr()->type());
+            break;
+        default:
+            throw_unexpected_token();
+    }
 
     Token* pStr = nullptr;
     if (consume_optional(Token::Type::STRING))
@@ -1504,7 +1604,7 @@ ast::Pattern* ASTParser::pattern()
     }
 
     Token* pRDelim = curr();
-    consume(Token::Type::SLASH);
+    consume(pLDelim->type());
 
     return new ast::Pattern(pStr, pLDelim, pRDelim);
 }
@@ -1635,17 +1735,27 @@ loop_end:
     return bIsHereDocAssign;
 }
 
+void ASTParser::chk_excmd_flags()
+{
+    const auto& it = m_mExCmdFlags.find(curr()->type());
+
+    if (it == m_mExCmdFlags.end())
+    {
+        throw std::logic_error("ASTParser::chk_excmd_flags: unhandled ex cmd: " + curr()->toString());
+    }
+
+    const ExCmdFlags& flags = it->second;
+
+    if (m_pRange != nullptr && !(flags & (ex_count_opt | ex_count_rqd | ex_range_opt | ex_range_rqd)))
+    {
+        // test/error/E481_1.out
+        throw_vim_error("E481");
+    }
+}
+
 Token* ASTParser::curr() const
 {
     return m_lTokens.head();
-}
-
-void ASTParser::ensure_no_range()
-{
-    if (m_pCount != nullptr)
-    {
-        throw_vim_error("E481");
-    }
 }
 
 void ASTParser::throw_unexpected_token()
