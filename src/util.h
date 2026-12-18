@@ -8,6 +8,33 @@
 namespace vf
 {
 
+/**
+ *  Tip 12-1: Avoiding string allocations
+ *
+ *      When a string literal is passed to a const std::string& parameter, a temporary
+ *      std::string is constructed, possibly causing a heap allocation. Use std::string_view
+ *      to avoid an allocation.
+ *
+ *      Do not chain strings with +, which creates several temporary std::string objects.
+ *      Default-construct a std::string (which does not allocate) then reserve(...) to
+ *      allocate.
+ */
+inline void ensure(bool predicate, std::string_view sig, std::string_view message)
+{
+    if (predicate)
+    {
+        return;
+    }
+
+    std::string full;
+    std::string_view sep { " - " };
+    full.reserve(sig.size() + sep.size() + message.size());
+    full.append(sig);
+    full.append(sep);
+    full.append(message);
+    throw std::logic_error(full);
+}
+
 const std::string DIGITS_BASE_10 = "0123456789";
 const std::string DIGITS_BASE_16 = "0123456789abcdefABCDEF";
 
