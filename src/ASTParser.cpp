@@ -305,7 +305,7 @@ ast::TryBranch* ASTParser::try_branch()
     switch (pExCmd->type())
     {
         case Token::Type::EX_CATCH:
-            if (curr()->type() == Token::Type::SLASH)
+            if (curr()->type() == Token::Type::FWD_SEARCH)
             {
                 pPattern = pattern();
             }
@@ -1292,7 +1292,7 @@ ast::LineSpec* ASTParser::linespec()
     {
         switch (curr()->type())
         {
-            case Token::Type::SLASH:
+            case Token::Type::FWD_SEARCH:
             case Token::Type::REV_SEARCH:
                 lParts.push_back(pattern());
                 break;
@@ -1590,7 +1590,7 @@ ast::Pattern* ASTParser::pattern()
 
     switch (curr()->type())
     {
-        case Token::Type::SLASH:
+        case Token::Type::FWD_SEARCH:
         case Token::Type::REV_SEARCH:
             consume(curr()->type());
             break;

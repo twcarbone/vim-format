@@ -105,7 +105,7 @@
         X(ASSIGN_CAT_OLD)                                                                       \
         X(ASSIGN_CAT_NEW)                                                                       \
         X(ASSIGN_HEREDOC)                                                                       \
-        X(SLASH)                    /* delimits a /{pattern}/ */                                \
+        X(FWD_SEARCH)               /* delimits a /{pattern}/ */                                \
         X(REV_SEARCH)               /* ? */                                                     \
         X(L_PAREN)                                                                              \
         X(R_PAREN)                                                                              \

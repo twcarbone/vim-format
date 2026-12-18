@@ -323,7 +323,7 @@ void Lexer::extract_tokens()
                     case Token::Type::STR_INTERP_SQUOTE:
                         push_interp_literal_string();
                         return;
-                    case Token::Type::SLASH:
+                    case Token::Type::FWD_SEARCH:
                     case Token::Type::REV_SEARCH:
                         // TODO (gh-170): :catch /{pattern}/ can be delimited with any character
                         push_pattern();
@@ -506,7 +506,7 @@ bool Lexer::try_push_range()
         }
         else if (c == '/')
         {
-            push_token(Token::Type::SLASH, c);
+            push_token(Token::Type::FWD_SEARCH, c);
             push_pattern();
         }
         else if (c == '\\')
@@ -750,7 +750,7 @@ bool Lexer::try_push_symbol()
                     case Token::Type::CONTINUATION:
                         continue;
                     case Token::Type::EX_CATCH:
-                        push_token(Token::Type::SLASH, lcSymbol.sLexeme);
+                        push_token(Token::Type::FWD_SEARCH, lcSymbol.sLexeme);
                         break;
                     default:
                         push_token(Token::Type::OP_DIV, lcSymbol.sLexeme);
