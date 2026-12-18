@@ -32,3 +32,4 @@ function! Six(a, b = is)
 endfunction
 
 call Three(1)
+17,+2call Four(1)

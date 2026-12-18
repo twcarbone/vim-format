@@ -1056,9 +1056,8 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_THROW:
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
-            return new ast::ExprCmd(m_pRange, pCmd, expr());
         case Token::Type::EX_CALL:
-            return new ast::ExprCmd(nullptr, pCmd, expr());
+            return new ast::ExprCmd(m_pRange, pCmd, expr());
         case Token::Type::EX_PRINT:
             return new ast::ExprCmd(m_pRange, pCmd);
         default:

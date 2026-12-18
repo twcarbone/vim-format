@@ -85,3 +85,14 @@ Program
         Var Three
         FnArgList
           Literal 1
+    ExprCmd call <>
+      Range sep=;,;
+        LineSpec
+          Literal 17
+        LineSpec
+          Literal +
+          Literal 2
+      CallExpr
+        Var Four
+        FnArgList
+          Literal 1
