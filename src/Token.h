@@ -106,6 +106,7 @@
         X(ASSIGN_CAT_NEW)                                                                       \
         X(ASSIGN_HEREDOC)                                                                       \
         X(SLASH)                    /* delimits a /{pattern}/ */                                \
+        X(REV_SEARCH)               /* ? */                                                     \
         X(L_PAREN)                                                                              \
         X(R_PAREN)                                                                              \
         X(L_BRACKET)                                                                            \
@@ -168,6 +169,7 @@ public:
     size_t source_pos() const;
 
     std::string str() const;
+    std::string_view strv() const;
 
     std::string toString() const;
 

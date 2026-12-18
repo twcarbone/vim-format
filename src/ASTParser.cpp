@@ -1293,6 +1293,7 @@ ast::LineSpec* ASTParser::linespec()
         switch (curr()->type())
         {
             case Token::Type::SLASH:
+            case Token::Type::REV_SEARCH:
                 lParts.push_back(pattern());
                 break;
             case Token::Type::RNG_ABS_LINE:
@@ -1586,7 +1587,16 @@ ast::Expr* ASTParser::expr(int anMinBindingPower)
 ast::Pattern* ASTParser::pattern()
 {
     Token* pLDelim = curr();
-    consume(Token::Type::SLASH);
+
+    switch (curr()->type())
+    {
+        case Token::Type::SLASH:
+        case Token::Type::REV_SEARCH:
+            consume(curr()->type());
+            break;
+        default:
+            throw_unexpected_token();
+    }
 
     Token* pStr = nullptr;
     if (consume_optional(Token::Type::STRING))
@@ -1595,7 +1605,7 @@ ast::Pattern* ASTParser::pattern()
     }
 
     Token* pRDelim = curr();
-    consume(Token::Type::SLASH);
+    consume(pLDelim->type());
 
     return new ast::Pattern(pStr, pLDelim, pRDelim);
 }

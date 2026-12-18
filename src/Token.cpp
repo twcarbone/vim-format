@@ -74,6 +74,11 @@ std::string Token::str() const
     return m_sStr;
 }
 
+std::string_view Token::strv() const
+{
+    return m_sStr;
+}
+
 std::string Token::toString() const
 {
     std::string tmp = "Token";

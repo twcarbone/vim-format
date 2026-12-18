@@ -324,6 +324,7 @@ void Lexer::extract_tokens()
                         push_interp_literal_string();
                         return;
                     case Token::Type::SLASH:
+                    case Token::Type::REV_SEARCH:
                         // TODO (gh-170): :catch /{pattern}/ can be delimited with any character
                         push_pattern();
                         return;
@@ -532,6 +533,8 @@ bool Lexer::try_push_range()
         }
         else if (c == '?')
         {
+            push_token(Token::Type::REV_SEARCH, c);
+            push_pattern();
         }
         else if (c == '+')
         {
@@ -690,6 +693,11 @@ bool Lexer::try_push_symbol()
                     case Token::Type::OP_IS:
                     case Token::Type::OP_ISNOT:
                         push_token(Token::Type::OP_IGNORE_CASE, lcSymbol.sLexeme);
+                        break;
+                    case Token::Type::NEWLINE:
+                        // For now, '?' marks the beginning a of a range pattern, and
+                        // that must be the first non-blank of the line.
+                        push_token(Token::Type::REV_SEARCH, lcSymbol.sLexeme);
                         break;
                     default:
                         push_token(Token::Type::OP_TERNARY_IF, lcSymbol.sLexeme);
@@ -1274,21 +1282,25 @@ void Lexer::push_heredoc_eval_string()
 
 void Lexer::push_pattern()
 {
+    vf::ensure(m_lTokens.size() > 0, __PRETTY_FUNCTION__, "must have at least 1 extracted token");
+
     // TODO (gh-141): Add support for escaped forward slash in patterns
 
     std::string_view lsRemainingText = m_cSource.remaining_text();
+    Token* pPrevToken = m_lTokens.back();
 
     for (size_t i = 0; i < lsRemainingText.size(); i++)
     {
         const char c = lsRemainingText[i];
 
-        if (c != '/')
+        // A pattern must end with the same character that started it.
+        if (pPrevToken->strv().find(c) == std::string_view::npos)
         {
             continue;
         }
 
         push_token(Token::Type::STRING, lsRemainingText.substr(0, i));
-        push_token(Token::Type::SLASH, c);
+        push_token(pPrevToken->type(), c);
         return;
     }
 }
