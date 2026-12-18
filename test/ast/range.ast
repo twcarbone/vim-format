@@ -67,3 +67,9 @@ Program
           Literal .
         LineSpec
           Literal $
+    ExprCmd print <>
+      Range sep=;,;
+        LineSpec
+          Pattern ;?;2,print;?;
+        LineSpec
+          Literal .

@@ -10,3 +10,4 @@ $print
 .+3print
 /2print/+1print
 .,$print
+?2,print?,.print
