@@ -54,6 +54,7 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::EX_CALL, ex_range_opt },
         { Token::Type::EX_CONST, ex_none },
         { Token::Type::EX_CONTINUE, ex_none },
+        { Token::Type::EX_DEFER, ex_none },
         { Token::Type::EX_ECHO, ex_none },
         { Token::Type::EX_ECHOCONSOLE, ex_none },
         { Token::Type::EX_ECHOERR, ex_none },
@@ -273,6 +274,7 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_CALL:
         case Token::Type::EX_PRINT:
+        case Token::Type::EX_DEFER:
             pStmt = expr_cmd();
             break;
         case Token::Type::EX_LET:
@@ -1038,6 +1040,7 @@ ast::ListAssignExpr* ASTParser::list_assign_expr()
 // 2769173961
 // 0330570849
 // 2774610658
+// 4095465667
 ast::ExprCmd* ASTParser::expr_cmd()
 {
     Token* pCmd = curr();
@@ -1057,6 +1060,7 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_CALL:
+        case Token::Type::EX_DEFER:
             return new ast::ExprCmd(m_pRange, pCmd, expr());
         case Token::Type::EX_PRINT:
             return new ast::ExprCmd(m_pRange, pCmd);

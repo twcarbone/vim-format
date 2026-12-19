@@ -54,6 +54,12 @@ Program
         ExprCmd echo <>
           NULL
           Literal 1
+        ExprCmd defer <>
+          NULL
+          CallExpr
+            Var Four
+            FnArgList
+              Literal 2
     EmptyStmt <>
     ExprCmd eval <>
       NULL

@@ -32,6 +32,7 @@ Lexer::Lexer(const Context& acContext) :
         //  ^~~
         { "break", Token::Type::EX_BREAK , "brea"},
         { "call", Token::Type::EX_CALL, "cal"},
+        { "defer", Token::Type::EX_DEFER },
         { "continue", Token::Type::EX_CONTINUE , "con"},
         { "finish", Token::Type::EX_FINISH , "fini"},
         { "echo", Token::Type::EX_ECHO , "ec"},
