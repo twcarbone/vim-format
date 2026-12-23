@@ -4,7 +4,6 @@ Program
       FnParamList
       StmtList
         ExprCmd echo <>
-          NULL
           Literal 1
         FnStmt Inner ! closure <>
           FnParamList
@@ -39,7 +38,6 @@ Program
           NULL
       StmtList
         ExprCmd echo <>
-          NULL
           Literal 1
     EmptyStmt <>
     FnStmt Five ! <>
@@ -52,17 +50,14 @@ Program
           NULL
       StmtList
         ExprCmd echo <>
-          NULL
           Literal 1
         ExprCmd defer <>
-          NULL
           CallExpr
             Var Four
             FnArgList
               Literal 2
     EmptyStmt <>
     ExprCmd eval <>
-      NULL
       CallExpr
         Var Five
         FnArgList
@@ -82,16 +77,15 @@ Program
           Var is
       StmtList
         ExprCmd echo <>
-          NULL
           Literal 1
     EmptyStmt <>
-    ExprCmd call <>
+    RangeExprCmd call <>
       NULL
       CallExpr
         Var Three
         FnArgList
           Literal 1
-    ExprCmd call <>
+    RangeExprCmd call <>
       Range sep=;,;
         LineSpec
           Literal 17

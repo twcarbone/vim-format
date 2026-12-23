@@ -164,11 +164,6 @@ void DocBuilder::visit(const ast::ExprCmd* apExprCmd)
 
     push_group();
     {
-        if (apExprCmd->range() != nullptr)
-        {
-            apExprCmd->range()->accept(*this);
-        }
-
         push_text(apExprCmd->ex_cmd()->str());
 
         if (apExprCmd->bang() != nullptr)
@@ -176,10 +171,37 @@ void DocBuilder::visit(const ast::ExprCmd* apExprCmd)
             push_text(apExprCmd->bang()->str());
         }
 
-        for (size_t i = 1; i < apExprCmd->children().size(); i++)
+        for (const ast::Node* pChildNode : apExprCmd->children())
         {
             m_pDeferredDoc = line_or_space(Settings::SpaceAfterExprCmd);
-            apExprCmd->children().at(i)->accept(*this);
+            pChildNode->accept(*this);
+        }
+    }
+    pop();
+}
+
+void DocBuilder::visit(const ast::RangeExprCmd* apRangeExprCmd)
+{
+    push_break();
+
+    push_group();
+    {
+        if (apRangeExprCmd->range() != nullptr)
+        {
+            apRangeExprCmd->range()->accept(*this);
+        }
+
+        push_text(apRangeExprCmd->ex_cmd()->str());
+
+        if (apRangeExprCmd->bang() != nullptr)
+        {
+            push_text(apRangeExprCmd->bang()->str());
+        }
+
+        for (size_t i = 1; i < apRangeExprCmd->children().size(); i++)
+        {
+            m_pDeferredDoc = line_or_space(Settings::SpaceAfterExprCmd);
+            apRangeExprCmd->children().at(i)->accept(*this);
         }
     }
     pop();
