@@ -171,6 +171,11 @@ void DocBuilder::visit(const ast::ExprCmd* apExprCmd)
 
         push_text(apExprCmd->ex_cmd()->str());
 
+        if (apExprCmd->bang() != nullptr)
+        {
+            push_text(apExprCmd->bang()->str());
+        }
+
         for (size_t i = 1; i < apExprCmd->children().size(); i++)
         {
             m_pDeferredDoc = line_or_space(Settings::SpaceAfterExprCmd);

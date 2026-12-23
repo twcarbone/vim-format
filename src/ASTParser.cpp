@@ -1048,26 +1048,24 @@ ast::ExprCmd* ASTParser::expr_cmd()
 
     switch (pCmd->type())
     {
+        case Token::Type::EX_PRINT:
+            return new ast::ExprCmd(m_pRange, pCmd);
         case Token::Type::EX_ECHO:
         case Token::Type::EX_ECHON:
         case Token::Type::EX_ECHOERR:
         case Token::Type::EX_ECHOMSG:
-        case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_ECHOCONSOLE:
         case Token::Type::EX_EXECUTE:
+            return new ast::ExprCmd(pCmd, names());
+        case Token::Type::EX_ECHOWINDOW:
             return new ast::ExprCmd(m_pRange, pCmd, names());
         case Token::Type::EX_THROW:
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
-        case Token::Type::EX_CALL:
         case Token::Type::EX_DEFER:
-        {
-            std::vector<ast::Expr*> llExprs;
-            llExprs.push_back(expr());
-            return new ast::ExprCmd(m_pRange, pCmd, std::move(llExprs));
-        }
-        case Token::Type::EX_PRINT:
-            return new ast::ExprCmd(m_pRange, pCmd);
+            return new ast::ExprCmd(pCmd, std::move(std::vector<ast::Expr*> { 1, expr() }));
+        case Token::Type::EX_CALL:
+            return new ast::ExprCmd(m_pRange, pCmd, std::move(std::vector<ast::Expr*> { 1, expr() }));
         default:
             throw_unexpected_token();
     }

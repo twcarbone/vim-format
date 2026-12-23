@@ -174,12 +174,19 @@ public:
 class ExprCmd : public Stmt
 {
 public:
+    ExprCmd(Token* cmd);
+    ExprCmd(Token* cmd, std::vector<Expr*>&& exprs);
+    ExprCmd(Token* cmd, Token* bang);
+    ExprCmd(Token* cmd, Token* bang, std::vector<Expr*>&& exprs);
     ExprCmd(Range* range, Token* cmd);
     ExprCmd(Range* range, Token* cmd, std::vector<Expr*>&& exprs);
+    ExprCmd(Range* range, Token* cmd, Token* bang);
+    ExprCmd(Range* range, Token* cmd, Token* bang, std::vector<Expr*>&& exprs);
     virtual ~ExprCmd() = default;
 
     const Range* range() const;
     const Token* ex_cmd() const;
+    const Token* bang() const;
 
     virtual void accept(ASTVisitor& visitor) const;
 
@@ -187,6 +194,7 @@ private:
     virtual std::string str_a() const;
 
     Token* m_pExCmd;
+    Token* m_pBang;
 };
 
 // TODO (gh-154): Remove ast containers, use vector instead (StmtList)
