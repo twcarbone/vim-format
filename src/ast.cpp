@@ -124,12 +124,6 @@ ExprCmd::ExprCmd(Range* apRange, Token* apCmd) :
     m_lChildren.push_back(apRange);
 }
 
-ExprCmd::ExprCmd(Range* apRange, Token* apCmd, Expr* apExpr) :
-    ExprCmd(apRange, apCmd)
-{
-    m_lChildren.push_back(apExpr);
-}
-
 ExprCmd::ExprCmd(Range* apRange, Token* apCmd, std::vector<Expr*>&& alExprs) :
     ExprCmd(apRange, apCmd)
 {

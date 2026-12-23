@@ -1061,7 +1061,11 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_EVAL:
         case Token::Type::EX_CALL:
         case Token::Type::EX_DEFER:
-            return new ast::ExprCmd(m_pRange, pCmd, expr());
+        {
+            std::vector<ast::Expr*> llExprs;
+            llExprs.push_back(expr());
+            return new ast::ExprCmd(m_pRange, pCmd, std::move(llExprs));
+        }
         case Token::Type::EX_PRINT:
             return new ast::ExprCmd(m_pRange, pCmd);
         default:

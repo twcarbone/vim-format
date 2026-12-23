@@ -175,7 +175,6 @@ class ExprCmd : public Stmt
 {
 public:
     ExprCmd(Range* range, Token* cmd);
-    ExprCmd(Range* range, Token* cmd, Expr* expr);
     ExprCmd(Range* range, Token* cmd, std::vector<Expr*>&& exprs);
     virtual ~ExprCmd() = default;
 
