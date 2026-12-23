@@ -104,14 +104,14 @@ tags:
 	./scripts/cmds.py > ./reference/ex_cmds.txt
 
 
-.PHONY: out/lex
+.PHONY: outfiles/lex
 
 # Tip 10-1: $(wildcard ...) expands all matched files into sorted, space-separated list.
 VIM_FILES := $(wildcard test/lex/*.vim)
 # Tip 10-2: Shorthand of $(patsubst <from>,<to>,<text>) is $(<text>:<from>=<to>)
 LEX_FILES := $(VIM_FILES:.vim=.lex)
 
-out/lex: $(LEX_FILES)
+outfiles/lex: $(LEX_FILES)
 
 # Tip 10-3: Automatic variables and expansions
 #
@@ -123,23 +123,23 @@ test/lex/%.lex: test/lex/%.vim
 	$(VIMFORMAT_BIN) -t $< > $@
 
 
-.PHONY: out/ast
+.PHONY: outfiles/ast
 
 VIM_FILES := $(wildcard test/ast/*.vim)
 AST_FILES := $(VIM_FILES:.vim=.ast)
 
-out/ast: $(AST_FILES)
+outfiles/ast: $(AST_FILES)
 
 test/ast/%.ast: test/ast/%.vim
 	$(VIMFORMAT_BIN) -p $< > $@
 
 
-.PHONY: out/error
+.PHONY: outfiles/error
 
 TEST_ERR_INFILES := $(wildcard test/error/*.vim)
 TEST_ERR_OUTFILES := $(TEST_ERR_INFILES:.vim=.out)
 
-out/error: $(TEST_ERR_OUTFILES)
+outfiles/error: $(TEST_ERR_OUTFILES)
 
 
 # Append '|| true' to ensure the line evaluates to a zero exit status and doesn't crash
@@ -148,12 +148,12 @@ test/error/%.out: test/error/%.vim
 	$(VIMFORMAT_BIN) $< 2> $@ || true
 
 
-.PHONY: out/pretty
+.PHONY: outfiles/pretty
 
 TEST_PRETTY_INFILES := $(wildcard test/pretty/*.vim)
 TEST_PRETTY_OUTFILES := $(TEST_PRETTY_INFILES:.vim=.pretty)
 
-out/pretty: $(TEST_PRETTY_OUTFILES)
+outfiles/pretty: $(TEST_PRETTY_OUTFILES)
 
 test/pretty/%.pretty: test/pretty/%.vim
 	$(VIMFORMAT_BIN) $< > $@
