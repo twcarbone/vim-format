@@ -73,6 +73,12 @@ build:
 	cmake --build $(BUILD_DIR)
 
 
+.PHONY: build/debug
+
+build/debug:
+	$(MAKE) build BUILD_TYPE=Debug
+
+
 .PHONY: install
 
 install: build
