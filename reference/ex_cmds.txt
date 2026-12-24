@@ -439,7 +439,7 @@
      0800212106  62   :function     :fu[nction] /{pattern}
   Y  2041554108  77   :function     :fu[nction][!] {name}([arguments]) [range] [abort] [dict] [closure]
      0652864269  162  :endfunction  :endf[unction] [argument]
-     2983123773  181  :delfunction  :delf[unction][!] {name}
+  Y  2983123773  181  :delfunction  :delf[unction][!] {name}
   Y  1883144826  192  :return       :retu[rn] [expr]
   Y  2774610658  331  :call         :[range]cal[l] {name}([arguments])
   Y  4095465667  397  :defer        :defer {func}({args})

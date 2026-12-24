@@ -34,3 +34,5 @@ endfunction
 
 call Three(1)
 17,+2call Four(1)
+delfunction Five
+delf! Six

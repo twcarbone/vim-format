@@ -33,6 +33,7 @@ Lexer::Lexer(const Context& acContext) :
         { "break", Token::Type::EX_BREAK , "brea"},
         { "call", Token::Type::EX_CALL, "cal"},
         { "defer", Token::Type::EX_DEFER },
+        { "delfunction", Token::Type::EX_DELFUNCTION, "delf" },
         { "continue", Token::Type::EX_CONTINUE , "con"},
         { "finish", Token::Type::EX_FINISH , "fini"},
         { "echo", Token::Type::EX_ECHO , "ec"},
@@ -718,6 +719,7 @@ bool Lexer::try_push_symbol()
                     case Token::Type::EX_UNLET:
                     case Token::Type::EX_LOCKVAR:
                     case Token::Type::EX_UNLOCKVAR:
+                    case Token::Type::EX_DELFUNCTION:
                     case Token::Type::CONTINUATION:
                         push_token(Token::Type::OP_BANG, lcSymbol.sLexeme);
                         break;

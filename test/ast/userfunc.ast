@@ -96,3 +96,7 @@ Program
         Var Four
         FnArgList
           Literal 1
+    ExprCmd delfunction <>
+      Var Five
+    ExprCmd delf! <>
+      Var Six

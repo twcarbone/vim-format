@@ -13,6 +13,7 @@
         X(EX_CONST)                                                                             \
         X(EX_CONTINUE)                                                                          \
         X(EX_DEFER)                                                                             \
+        X(EX_DELFUNCTION)                                                                       \
         X(EX_ECHO)                                                                              \
         X(EX_ECHOCONSOLE)                                                                       \
         X(EX_ECHOERR)                                                                           \

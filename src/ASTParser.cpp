@@ -55,6 +55,7 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::EX_CONST, ex_none },
         { Token::Type::EX_CONTINUE, ex_none },
         { Token::Type::EX_DEFER, ex_none },
+        { Token::Type::EX_DELFUNCTION, ex_none },
         { Token::Type::EX_ECHO, ex_none },
         { Token::Type::EX_ECHOCONSOLE, ex_none },
         { Token::Type::EX_ECHOERR, ex_none },
@@ -271,6 +272,7 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         case Token::Type::EX_THROW:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_EXECUTE:
+        case Token::Type::EX_DELFUNCTION:
         case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_CALL:
         case Token::Type::EX_PRINT:
@@ -1041,6 +1043,7 @@ ast::ListAssignExpr* ASTParser::list_assign_expr()
 // 0330570849
 // 2774610658
 // 4095465667
+// 2983123773
 ast::ExprCmd* ASTParser::expr_cmd()
 {
     Token* pCmd = curr();
@@ -1064,6 +1067,8 @@ ast::ExprCmd* ASTParser::expr_cmd()
         case Token::Type::EX_ECHOCONSOLE:
         case Token::Type::EX_EXECUTE:
             return new ast::ExprCmd(pCmd, names());
+        case Token::Type::EX_DELFUNCTION:
+            return new ast::ExprCmd(pCmd, pBang, std::move(std::vector<ast::Expr*> { 1, expr() }));
         case Token::Type::EX_ECHOWINDOW:
             return new ast::RangeExprCmd(m_pRange, pCmd, names());
         case Token::Type::EX_THROW:
