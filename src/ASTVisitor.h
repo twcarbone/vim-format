@@ -37,6 +37,7 @@
     X(Pattern)            \
     X(Program)            \
     X(Range)              \
+    X(RangeExprCmd)       \
     X(SliceExpr)          \
     X(StmtList)           \
     X(StrConst)           \

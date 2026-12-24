@@ -21,6 +21,7 @@ endfunction
 
 function! Five(a, ...)
     echo 1
+    defer Four(2)
 endfunction
 
 eval Five(3)
@@ -33,3 +34,5 @@ endfunction
 
 call Three(1)
 17,+2call Four(1)
+delfunction Five
+delf! Six

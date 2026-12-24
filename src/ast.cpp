@@ -118,34 +118,41 @@ void StmtList::accept(ASTVisitor& acASTVisitor) const
     acASTVisitor.visit(this);
 }
 
-ExprCmd::ExprCmd(Range* apRange, Token* apCmd) :
-    m_pExCmd { apCmd }
+// ***************************************************************************************
+// ExprCmd
+
+ExprCmd::ExprCmd(Token* apCmd) :
+    ExprCmd { apCmd, nullptr }
 {
-    m_lChildren.push_back(apRange);
 }
 
-ExprCmd::ExprCmd(Range* apRange, Token* apCmd, Expr* apExpr) :
-    ExprCmd(apRange, apCmd)
+ExprCmd::ExprCmd(Token* apCmd, std::vector<Expr*>&& alExprs) :
+    ExprCmd { apCmd, nullptr, std::move(alExprs) }
 {
-    m_lChildren.push_back(apExpr);
 }
 
-ExprCmd::ExprCmd(Range* apRange, Token* apCmd, std::vector<Expr*>&& alExprs) :
-    ExprCmd(apRange, apCmd)
+ExprCmd::ExprCmd(Token* apCmd, Token* apBang) :
+    m_pExCmd { apCmd },
+    m_pBang { apBang }
+{
+}
+
+ExprCmd::ExprCmd(Token* apCmd, Token* apBang, std::vector<Expr*>&& alExprs) :
+    ExprCmd { apCmd, apBang }
 {
     m_lChildren.insert(m_lChildren.end(),
                        std::make_move_iterator(alExprs.begin()),
                        std::make_move_iterator(alExprs.end()));
 }
 
-const Range* ExprCmd::range() const
-{
-    return static_cast<Range*>(m_lChildren[0]);
-}
-
 const Token* ExprCmd::ex_cmd() const
 {
     return m_pExCmd;
+}
+
+const Token* ExprCmd::bang() const
+{
+    return m_pBang;
 }
 
 void ExprCmd::accept(ASTVisitor& acASTVisitor) const
@@ -155,7 +162,61 @@ void ExprCmd::accept(ASTVisitor& acASTVisitor) const
 
 std::string ExprCmd::str_a() const
 {
-    return "ExprCmd " + m_pExCmd->str();
+    std::string tmp = "ExprCmd " + m_pExCmd->str();
+
+    if (m_pBang != nullptr)
+    {
+        tmp += m_pBang->str();
+    }
+
+    return tmp;
+}
+
+// ***************************************************************************************
+// RangeExprCmd
+
+RangeExprCmd::RangeExprCmd(Range* apRange, Token* apCmd) :
+    RangeExprCmd { apRange, apCmd, nullptr }
+{
+}
+
+RangeExprCmd::RangeExprCmd(Range* apRange, Token* apCmd, Token* apBang) :
+    ExprCmd { apCmd, apBang }
+{
+    m_lChildren.push_back(apRange);
+}
+
+RangeExprCmd::RangeExprCmd(Range* apRange, Token* apCmd, std::vector<Expr*>&& alExprs) :
+    RangeExprCmd { apRange, apCmd, nullptr, std::move(alExprs) }
+{
+}
+
+RangeExprCmd::RangeExprCmd(Range* apRange, Token* apCmd, Token* apBang, std::vector<Expr*>&& alExprs) :
+    ExprCmd { apCmd, apBang, std::move(alExprs) }
+{
+    m_lChildren.insert(m_lChildren.begin(), apRange);
+}
+
+const Range* RangeExprCmd::range() const
+{
+    return static_cast<Range*>(m_lChildren[0]);
+}
+
+void RangeExprCmd::accept(ASTVisitor& acASTVisitor) const
+{
+    acASTVisitor.visit(this);
+}
+
+std::string RangeExprCmd::str_a() const
+{
+    std::string tmp = "RangeExprCmd " + ex_cmd()->str();
+
+    if (bang() != nullptr)
+    {
+        tmp += bang()->str();
+    }
+
+    return tmp;
 }
 
 Program::Program(ast::StmtList* apStmtList)

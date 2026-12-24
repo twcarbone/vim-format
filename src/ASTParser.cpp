@@ -54,6 +54,8 @@ ASTParser::ASTParser(const Context& acContext, Tokens&& alTokens) :
         { Token::Type::EX_CALL, ex_range_opt },
         { Token::Type::EX_CONST, ex_none },
         { Token::Type::EX_CONTINUE, ex_none },
+        { Token::Type::EX_DEFER, ex_none },
+        { Token::Type::EX_DELFUNCTION, ex_none },
         { Token::Type::EX_ECHO, ex_none },
         { Token::Type::EX_ECHOCONSOLE, ex_none },
         { Token::Type::EX_ECHOERR, ex_none },
@@ -270,9 +272,11 @@ ast::Stmt* ASTParser::ex_cmd_stmt()
         case Token::Type::EX_THROW:
         case Token::Type::EX_EVAL:
         case Token::Type::EX_EXECUTE:
+        case Token::Type::EX_DELFUNCTION:
         case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_CALL:
         case Token::Type::EX_PRINT:
+        case Token::Type::EX_DEFER:
             pStmt = expr_cmd();
             break;
         case Token::Type::EX_LET:
@@ -1038,28 +1042,42 @@ ast::ListAssignExpr* ASTParser::list_assign_expr()
 // 2769173961
 // 0330570849
 // 2774610658
+// 4095465667
+// 2983123773
 ast::ExprCmd* ASTParser::expr_cmd()
 {
     Token* pCmd = curr();
     consume(curr()->type());
 
+    Token* pBang = nullptr;
+    if (curr()->type() == Token::Type::OP_BANG)
+    {
+        pBang = curr();
+        consume(Token::Type::OP_BANG);
+    }
+
     switch (pCmd->type())
     {
+        case Token::Type::EX_PRINT:
+            return new ast::RangeExprCmd(m_pRange, pCmd);
         case Token::Type::EX_ECHO:
         case Token::Type::EX_ECHON:
         case Token::Type::EX_ECHOERR:
         case Token::Type::EX_ECHOMSG:
-        case Token::Type::EX_ECHOWINDOW:
         case Token::Type::EX_ECHOCONSOLE:
         case Token::Type::EX_EXECUTE:
-            return new ast::ExprCmd(m_pRange, pCmd, names());
+            return new ast::ExprCmd(pCmd, names());
+        case Token::Type::EX_DELFUNCTION:
+            return new ast::ExprCmd(pCmd, pBang, std::move(std::vector<ast::Expr*> { 1, expr() }));
+        case Token::Type::EX_ECHOWINDOW:
+            return new ast::RangeExprCmd(m_pRange, pCmd, names());
         case Token::Type::EX_THROW:
         case Token::Type::EX_ECHOHL:
         case Token::Type::EX_EVAL:
+        case Token::Type::EX_DEFER:
+            return new ast::ExprCmd(pCmd, std::move(std::vector<ast::Expr*> { 1, expr() }));
         case Token::Type::EX_CALL:
-            return new ast::ExprCmd(m_pRange, pCmd, expr());
-        case Token::Type::EX_PRINT:
-            return new ast::ExprCmd(m_pRange, pCmd);
+            return new ast::RangeExprCmd(m_pRange, pCmd, std::move(std::vector<ast::Expr*> { 1, expr() }));
         default:
             throw_unexpected_token();
     }

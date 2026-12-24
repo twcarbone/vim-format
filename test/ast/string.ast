@@ -2,31 +2,23 @@ Program
   StmtList
     CommentStmt " literal string <trailing = no>
     ExprCmd echo <>
-      NULL
       LiteralStr ;';test;';
     ExprCmd echo <>
-      NULL
       LiteralStr ;';''test;';
     ExprCmd echo <>
-      NULL
       LiteralStr ;';test'';';
     ExprCmd echo <>
-      NULL
       LiteralStr ;';te''st;';
     ExprCmd echo <>
-      NULL
       LiteralStr ;';te''''s''t;';
     ExprCmd echo <>
-      NULL
       LiteralStr ;';'';';
     EmptyStmt <>
     CommentStmt " interpolated literal string <trailing = no>
     ExprCmd echo <>
-      NULL
       InterpStr
         LiteralStr ;$';hello'' world;';
     ExprCmd echo <>
-      NULL
       InterpStr
         LiteralStr ;$';hello '';{;
         BinaryOp +
@@ -34,7 +26,6 @@ Program
           Literal 1
         LiteralStr ;};;';
     ExprCmd echo <>
-      NULL
       InterpStr
         LiteralStr ;$';'';{;
         BinaryOp +
@@ -42,7 +33,6 @@ Program
           Literal 1
         LiteralStr ;};'' = 2;';
     ExprCmd echo <>
-      NULL
       InterpStr
         LiteralStr ;$';;{;
         BinaryOp *
@@ -54,7 +44,6 @@ Program
           Literal 1
         LiteralStr ;};;';
     ExprCmd echo <>
-      NULL
       InterpStr
         LiteralStr ;$';{{literal ;{;
         BinaryOp +
@@ -64,31 +53,23 @@ Program
     EmptyStmt <>
     CommentStmt " string constant <trailing = no>
     ExprCmd echo <>
-      NULL
       StrConst ;";test;";
     ExprCmd echo <>
-      NULL
       StrConst ;";\"test;";
     ExprCmd echo <>
-      NULL
       StrConst ;";test\";";
     ExprCmd echo <>
-      NULL
       StrConst ;";te\"st;";
     ExprCmd echo <>
-      NULL
       StrConst ;";te\"\"s\"t;";
     ExprCmd echo <>
-      NULL
       StrConst ;";\";";
     EmptyStmt <>
     CommentStmt " interpola\ed string constant <trailing = no>
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";hello\" world;";
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";hello \";{;
         BinaryOp +
@@ -96,7 +77,6 @@ Program
           Literal 1
         StrConst ;};;";
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";\";{;
         BinaryOp +
@@ -104,7 +84,6 @@ Program
           Literal 1
         StrConst ;};\" = 2;";
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";;{;
         BinaryOp *
@@ -116,7 +95,6 @@ Program
           Literal 1
         StrConst ;};;";
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";\{literal ;{;
         BinaryOp +
@@ -124,7 +102,6 @@ Program
           Literal 1
         StrConst ;};\"\{curly braces\}\};";
     ExprCmd echo <>
-      NULL
       InterpStr
         StrConst ;$";{{literal ;{;
         BinaryOp +

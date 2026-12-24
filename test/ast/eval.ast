@@ -101,36 +101,30 @@ Program
         Literal 0Z
         Literal 0ZFFFF
     ExprCmd echo <>
-      NULL
       Var bb
       Var dd
       Var ee
     ExprCmd echon <>
-      NULL
       Var bb
       Var dd
       Var ee
     ExprCmd echomsg <>
-      NULL
       Var bb
       Var dd
       Var ee
     ExprCmd echoconsole <>
-      NULL
       StrConst ;";console;";
     ExprCmd echoerr <>
-      NULL
       StrConst ;";fail!;";
     ExprCmd echohl <>
-      NULL
       Var Number
-    ExprCmd echowindow <>
+    RangeExprCmd echowindow <>
       Range sep=;;
         LineSpec
           Literal 1
         NULL
       LiteralStr ;';foo;';
-    ExprCmd echow <>
+    RangeExprCmd echow <>
       Range sep=;;
         LineSpec
           Literal 1
@@ -138,14 +132,12 @@ Program
       IndexExpr
         Var c
         Literal 1
-    ExprCmd echowindow <>
+    RangeExprCmd echowindow <>
       NULL
       LiteralStr ;';bar;';
     ExprCmd execute <>
-      NULL
       LiteralStr ;';echo gg[2];';
     ExprCmd exe <>
-      NULL
       LiteralStr ;';echo 100;';
     AssignStmt const = <>
       Var zz_const
@@ -175,7 +167,6 @@ Program
           Literal 7
       StmtList
         ExprCmd echo <>
-          NULL
           Var isnot
         JumpStmt con <>
           NULL
@@ -188,14 +179,12 @@ Program
       Literal 0
       StmtList
         ExprCmd echo <>
-          NULL
           StrConst ;";string;";
     EmptyStmt <>
     WhileStmt <>
       Literal 0
       StmtList
         ExprCmd ec <>
-          NULL
           StrConst ;";string;";
     EmptyStmt <>
     CommentStmt " if <trailing = no>
@@ -248,13 +237,10 @@ Program
         NULL
         StmtList
           ExprCmd echo <>
-            NULL
             Var doesnotexist
           ExprCmd throw <>
-            NULL
             StrConst ;";foo;";
           ExprCmd th <>
-            NULL
             Var ff
       TryBranch catch
         NULL
@@ -267,13 +253,11 @@ Program
               NULL
               StmtList
                 ExprCmd echo <>
-                  NULL
                   Literal 1
             TryBranch fina
               NULL
               StmtList
                 ExprCmd echo <>
-                  NULL
                   Literal 2
       TryBranch cat
         Pattern ;/;^Vim(write):;/;
@@ -283,154 +267,126 @@ Program
     EmptyStmt <>
     CommentStmt " expr1 <trailing = no>
     ExprCmd echo <>
-      NULL
       TernaryOp ? :
         Literal 1
         StrConst ;";this;";
         Var is
     ExprCmd echo <>
-      NULL
       BinaryOp ??
         StrConst ;";us;";
         StrConst ;";them;";
     EmptyStmt <>
     CommentStmt " expr2 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp ||
         Literal 1
         Literal 0
     EmptyStmt <>
     CommentStmt " expr3 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp &&
         Literal 1
         Literal 0
     EmptyStmt <>
     CommentStmt " expr4 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp ==
         Literal 1
         Literal 2
     ExprCmd echo <>
-      NULL
       CasedBinaryOp ==?
         Literal 1
         Literal 2
     ExprCmd echo <>
-      NULL
       CasedBinaryOp ==#
         Literal 1
         Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp !=
         Literal 1
         Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp >
         Literal 6
         Literal 4
     ExprCmd echo <>
-      NULL
       BinaryOp >=
         Literal 1
         Literal 5
     ExprCmd echo <>
-      NULL
       BinaryOp <
         Literal 5
         Literal 3
     ExprCmd echo <>
-      NULL
       BinaryOp <=
         Literal 3
         Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp is
         StrConst ;";foo;";
         StrConst ;";bar;";
     ExprCmd echo <>
-      NULL
       BinaryOp isnot
         StrConst ;";foo;";
         StrConst ;";bar;";
     ExprCmd echo <>
-      NULL
       Var $HOME
     EmptyStmt <>
     CommentStmt " expr5 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp <<
         Literal 1
         Literal 1
     ExprCmd echo <>
-      NULL
       BinaryOp >>
         Literal 2
         Literal 1
     EmptyStmt <>
     CommentStmt " expr6 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp +
         Literal 1
         Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp -
         Literal 2
         Literal 1
     ExprCmd echo <>
-      NULL
       BinaryOp ..
         StrConst ;";sp;";
         StrConst ;";am;";
     ExprCmd echo <>
-      NULL
       BinaryOp .
         StrConst ;";sp;";
         StrConst ;";am;";
     EmptyStmt <>
     CommentStmt " expr7 <trailing = no>
     ExprCmd echo <>
-      NULL
       BinaryOp *
         Literal 2
         Literal 1
     ExprCmd echo <>
-      NULL
       BinaryOp /
         Literal 6
         Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp %
         Literal 6
         Literal 4
     EmptyStmt <>
     CommentStmt " expr9 <trailing = no>
     ExprCmd echo <>
-      NULL
       UnaryOp !
         Literal 1
     ExprCmd echo <>
-      NULL
       UnaryOp -
         Literal 1
     ExprCmd echo <>
-      NULL
       UnaryOp +
         Literal 1
     EmptyStmt <>
     CommentStmt " expr10 <trailing = no>
     ExprCmd echo <>
-      NULL
       IndexExpr
         ListExpr
           Literal 0
@@ -439,7 +395,6 @@ Program
           Literal 3
         Literal 0
     ExprCmd echo <>
-      NULL
       SliceExpr
         ListExpr
           Literal 0
@@ -449,7 +404,6 @@ Program
         NULL
         NULL
     ExprCmd echo <>
-      NULL
       SliceExpr
         ListExpr
           Literal 0
@@ -472,19 +426,16 @@ Program
         Literal 90
         Literal 100
     ExprCmd echo <>
-      NULL
       SliceExpr
         Var b:items
         Literal 2
         NULL
     ExprCmd echo <>
-      NULL
       SliceExpr
         Var b:items
         Literal 1
         Literal 3
     ExprCmd echo <>
-      NULL
       SliceExpr
         Var b:items
         BinaryOp +
@@ -500,7 +451,6 @@ Program
           LiteralStr ;';closure;';
           LiteralStr ;';banana;';
     ExprCmd echo <>
-      NULL
       DictAccess
         Var g:dict
         Var closure
@@ -518,7 +468,6 @@ Program
             Var a:a
             Var a:b
     ExprCmd echo <>
-      NULL
       MethodCallExpr ->
         Literal 2
         CallExpr
@@ -526,7 +475,6 @@ Program
           FnArgList
             Literal 3
     ExprCmd echo <>
-      NULL
       MethodCallExpr ->
         MethodCallExpr ->
           Literal 3
@@ -579,14 +527,12 @@ Program
           Var g:m_bar
           Literal 43
     ExprCmd echo <>
-      NULL
       CallExpr
         Var Add
         FnArgList
           Literal 1
           Literal 2
     ExprCmd echo <>
-      NULL
       BinaryOp -
         BinaryOp *
           GroupExpr
