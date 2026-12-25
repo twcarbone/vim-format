@@ -3,6 +3,7 @@
 bool Settings::StopAfterTokenizing = false;
 bool Settings::StopAfterParsing = false;
 bool Settings::StopAfterDocBuilding = false;
+bool Settings::Emit_Linux_x86_64_Intel = false;
 
 size_t Settings::ControlStmtPadding = 1;
 size_t Settings::CurlyBracePadding = 0;

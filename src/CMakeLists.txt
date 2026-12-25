@@ -16,6 +16,7 @@ add_library(
     DocVisitor.cpp
     Exceptions.cpp
     Lexer.cpp
+    Linux_x86_64_Intel.cpp
     Node.cpp
     NodeVisitor.cpp
     Renderer.cpp

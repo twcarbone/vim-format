@@ -6,6 +6,7 @@
 #include "DocBuilder.h"
 #include "DocVisitor.h"
 #include "Lexer.h"
+#include "Linux_x86_64_Intel.h"
 #include "Renderer.h"
 
 Controller::Controller(Context acContext) :
@@ -47,6 +48,14 @@ void Controller::compile()
     {
         ASTVisitor lcVisitor;
         lcParser.root()->accept(lcVisitor);
+
+        return;
+    }
+
+    if (m_cContext.settings().Emit_Linux_x86_64_Intel)
+    {
+        Linux_x86_64_Intel lcEmitter;
+        lcParser.root()->accept(lcEmitter);
 
         return;
     }

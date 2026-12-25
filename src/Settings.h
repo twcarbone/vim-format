@@ -9,6 +9,7 @@ public:
     static bool StopAfterTokenizing;
     static bool StopAfterParsing;
     static bool StopAfterDocBuilding;
+    static bool Emit_Linux_x86_64_Intel;
 
     static size_t ControlStmtPadding;
     static size_t CurlyBracePadding;

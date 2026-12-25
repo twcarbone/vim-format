@@ -20,7 +20,8 @@ void usage()
               << "  -h, --help       Display this help.\n"
               << "  -t               Stop after tokenizing.\n"
               << "  -p               Stop after parsing.\n"
-              << "  -d               Stop after doc building." << std::endl;
+              << "  -d               Stop after doc building.\n"
+              << "  -S               Do not format. Emit Linux x86_64 intel assembly." << std::endl;
 }
 
 /**
@@ -119,6 +120,10 @@ int main(int argc, char** argv)
         else if (lsArg == "-d")
         {
             lcContext.settings().StopAfterDocBuilding = true;
+        }
+        else if (lsArg == "-S")
+        {
+            lcContext.settings().Emit_Linux_x86_64_Intel = true;
         }
         else if (lsArg == "--column-limit")
         {
