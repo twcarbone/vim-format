@@ -8,7 +8,7 @@
 class VimError : public std::runtime_error
 {
 public:
-    explicit VimError(std::string code, std::string context);
+    explicit VimError(std::string code, std::string context, const std::string& suffix = {});
 
     static const std::unordered_map<std::string, std::string> s_mErrors;
 };

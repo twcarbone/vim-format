@@ -94,5 +94,5 @@ private:
     [[noreturn]] void throw_unexpected_token();
     [[noreturn]] void throw_unexpected_token(Token::Type type);
 
-    [[noreturn]] void throw_vim_error(std::string code);
+    [[noreturn]] void throw_vim_error(std::string code, const std::string& suffix = {});
 };

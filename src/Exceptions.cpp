@@ -1,7 +1,5 @@
 #include "Exceptions.h"
 
-// TODO (gh-165): Some errors do not include contextual information
-
 // Intended to match Vim src/errors.h exactly
 const std::unordered_map<std::string, std::string> VimError::s_mErrors {
     // clang-format off
@@ -23,7 +21,7 @@ const std::unordered_map<std::string, std::string> VimError::s_mErrors {
     // clang-format on
 };
 
-VimError::VimError(std::string asCode, std::string asTraceback) :
-    std::runtime_error(asCode + ": " + s_mErrors.at(asCode) + "\n\n" + asTraceback)
+VimError::VimError(std::string asCode, std::string asTraceback, const std::string& asSuffix) :
+    std::runtime_error(asCode + ": " + s_mErrors.at(asCode) + asSuffix + "\n\n" + asTraceback)
 {
 }
