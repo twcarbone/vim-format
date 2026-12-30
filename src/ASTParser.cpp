@@ -951,7 +951,7 @@ begin_lines:
                 goto end_stmt;
             default:
                 // test/error/E990_1.out
-                throw_vim_error("E990");
+                throw_vim_error("E990", " '" + pEndMarker->str() + "'");
         }
     }
 
@@ -1790,10 +1790,10 @@ void ASTParser::throw_unexpected_token(Token::Type aeTokenType)
                              + Token::TypeToStr(curr()->type()) + ".\n\n" + m_cSource.context());
 }
 
-void ASTParser::throw_vim_error(std::string asCode)
+void ASTParser::throw_vim_error(std::string asCode, const std::string& asSuffix)
 {
     m_cSource.seek(curr()->source_pos());
-    throw VimError(asCode, m_cSource.context());
+    throw VimError(asCode, m_cSource.context(), asSuffix);
 }
 
 ast::Expr* ASTParser::try_expr(const std::string& asVimErrorCode)

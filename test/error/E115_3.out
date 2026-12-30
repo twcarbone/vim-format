@@ -1,0 +1,5 @@
+E115: Missing single quote: hello
+
+test/error/E115_3.vim:1:12
+ 1 | echo $'a{1}hello
+   |            ^

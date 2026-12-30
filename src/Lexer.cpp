@@ -1112,7 +1112,7 @@ void Lexer::push_literal_string()
         }
     }
 
-    throw VimError("E115", m_cSource.context());
+    throw VimError("E115", m_cSource.context(), ": '" + std::string(m_cSource.remaining_line()));
 }
 
 void Lexer::push_interp_literal_string()
@@ -1153,7 +1153,7 @@ void Lexer::push_interp_literal_string()
         }
     }
 
-    throw VimError("E115", m_cSource.context());
+    throw VimError("E115", m_cSource.context(), ": " + std::string(m_cSource.remaining_line()));
 }
 
 void Lexer::push_string_constant()

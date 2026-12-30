@@ -1,11 +1,12 @@
 #ifndef TOKENS_H
 #define TOKENS_H
 
+#include <cstdint>
 #include <vector>
 
 #include "Token.h"
 
-enum Flags : uint8_t
+enum Flags : std::uint8_t
 {
     skipws = 1U << 0,
     skipnewline = 1U << 1,

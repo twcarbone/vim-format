@@ -1,4 +1,4 @@
-E115: Missing single quote
+E115: Missing single quote: 'hello world
 
 test/error/E115_2.vim:1:7
  1 | echo 'hello world
